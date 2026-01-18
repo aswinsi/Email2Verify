@@ -1,0 +1,163 @@
+Build Email2Verify MVP
+Project: Email Verification SaaS MVP Domain: email2verify.com Goal: Self-hosted email verification system with single/bulk checks, user accounts, and monetization
+
+CORE REQUIREMENTS:
+1. Tech Stack:
+* Frontend: React with TypeScript
+* Backend: Node.js/Express with TypeScript
+* Database: PostgreSQL
+* Authentication: Firebase Auth
+
+2. Email Verification Engine:
+Build verification with these layers:
+* Syntax validation (regex pattern)
+* Disposable domain detection (Maintain a hardcoded list like mailinator.com, tempmail.com, etc. and other known ones in a database table for future updation)
+* DNS checks:
+    * Domain existence (A record)
+    * MX records lookup
+    * SPF record check
+    * Check for Catch-all
+* SMTP check 
+3. Features (Required):
+Single
+* Single email verification API endpoint
+* React frontend with input + results display
+* User signup/login (sign in with google)
+* Free tier: 100 checks/month/user
+* User dashboard with usage stats
+* Email deliverability scoring (0-100) 
+Bulk 
+* CSV upload (max 100 rows for free tier)
+* Background job processing
+* Results download (CSV)
+* User dashboard update with usage stats 
+Monetization
+* Dodo Payments integration
+* Pricing tiers: Free ($0), Starter - 25000 Emails/month ($19), Pro 100000 Emails/month ($49), Ultimate 1000000 Emails/Month ($199) 
+* API key generation
+* Rate limiting per tier
+* API documentation
+* Admin panel (view all users/jobs) 
+
+API ENDPOINTS:
+Authentication:
+
+POST   /api/auth/register
+POST   /api/auth/login
+POST   /api/auth/logout
+GET    /api/auth/me
+POST   /api/auth/api-key  // Generate API key 
+Email Verification:
+
+POST   /api/verify/single
+Body: { email: string }
+Response: {
+  email: string,
+  valid: boolean,
+  checks: {
+    syntax: boolean,
+    disposable: boolean,
+    domain: boolean,
+    mx: boolean
+  },
+  score: number (0-100)
+}
+
+POST   /api/verify/bulk
+Body: { csv: string }  // Base64 encoded CSV
+Response: { jobId: string, estimatedTime: number }
+
+GET    /api/verify/bulk/:jobId
+Response: { status: string, progress: number, downloadUrl?: string }
+
+User Management:
+typescript
+GET    /api/user/usage      // Current month usage
+GET    /api/user/subscription
+POST   /api/user/upgrade    // Dodo Payments checkout
+
+DATABASE SCHEMA (SQLite):
+sql
+-- Users
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  api_key TEXT UNIQUE,
+  credits INTEGER DEFAULT 100,
+  tier TEXT DEFAULT 'free',
+  dodo_customer_id TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Verifications
+CREATE TABLE verifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  email TEXT NOT NULL,
+  is_valid BOOLEAN,
+  syntax_check BOOLEAN,
+  disposable_check BOOLEAN,
+  domain_check BOOLEAN,
+  mx_check BOOLEAN,
+  score INTEGER,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Bulk Jobs
+CREATE TABLE bulk_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  total_emails INTEGER,
+  processed INTEGER DEFAULT 0,
+  status TEXT DEFAULT 'pending',
+  result_file TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- API Usage Log
+CREATE TABLE api_usage (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id),
+  endpoint TEXT,
+  credits_used INTEGER,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+FRONTEND COMPONENTS SPECS:
+1. EmailChecker Component:
+* Input field with validation
+* Real-time syntax check
+* "Verify" button
+* Results display (color-coded)
+* Copy results button
+
+2. CSVUploader Component:
+* Drag & drop zone
+* CSV preview (first 5 rows)
+* Progress bar for upload
+* Results table/download button
+
+3. Dashboard Component:
+* Monthly usage gauge
+* API key display (with copy/hide)
+* Upgrade prompts
+* Recent verifications list
+
+4. Auth Components:
+* Login/Signup forms
+* Password reset flow
+* API key generation modal
+* Current Plan
+
+ADDITIONAL INSTRUCTIONS:
+1. Start with backend first - build the verification engine
+2. Implement rate limiting - 10 single checks per minute for FREE user
+3. Cache DNS results - Redis or in-memory cache to avoid rate limits
+4. Background jobs for bulk - use Bull queue with Redis
+5. Security focus - sanitize inputs, validate CSVs, secure API keys
+6. Document as you go - inline comments and API docs
+ 
+Instructions: Start with the backend verification engine. Create the email validator utility first, then build the API endpoints, then connect to frontend. Prioritize functionality over polish - we can improve UI later.
+Key Challenge: DNS rate limiting. Implement caching layer for domain/MX lookups.
+Business Context: This is a relaunch of an 8-year-old successful email verification tool. Accuracy and reliability are critical.
