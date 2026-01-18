@@ -1,0 +1,138 @@
+import { z } from "zod";
+import { insertUserSchema, users, verifications, bulkJobs } from "./schema";
+
+export const errorSchemas = {
+  validation: z.object({
+    message: z.string(),
+    field: z.string().optional(),
+  }),
+  notFound: z.object({
+    message: z.string(),
+  }),
+  internal: z.object({
+    message: z.string(),
+  }),
+  unauthorized: z.object({
+    message: z.string(),
+  }),
+  paymentRequired: z.object({
+    message: z.string(),
+  }),
+};
+
+export const api = {
+  auth: {
+    login: {
+      method: "POST" as const,
+      path: "/api/auth/login",
+      input: z.object({
+        idToken: z.string(),
+        email: z.string().email(),
+      }),
+      responses: {
+        200: z.custom<typeof users.$inferSelect>(),
+        401: errorSchemas.unauthorized,
+      },
+    },
+    me: {
+      method: "GET" as const,
+      path: "/api/auth/me",
+      responses: {
+        200: z.custom<typeof users.$inferSelect>(),
+        401: errorSchemas.unauthorized,
+      },
+    },
+    apiKey: {
+      method: "POST" as const,
+      path: "/api/auth/api-key",
+      responses: {
+        200: z.object({ apiKey: z.string() }),
+        401: errorSchemas.unauthorized,
+      },
+    },
+  },
+  verify: {
+    single: {
+      method: "POST" as const,
+      path: "/api/verify/single",
+      input: z.object({
+        email: z.string().email(),
+      }),
+      responses: {
+        200: z.object({
+          email: z.string(),
+          valid: z.boolean(),
+          checks: z.object({
+            syntax: z.boolean(),
+            disposable: z.boolean(),
+            domain: z.boolean(),
+            mx: z.boolean(),
+            smtp: z.boolean(),
+          }),
+          score: z.number().min(0).max(100),
+          creditsRemaining: z.number(),
+        }),
+        400: errorSchemas.validation,
+        401: errorSchemas.unauthorized,
+        402: errorSchemas.paymentRequired,
+      },
+    },
+    bulk: {
+      method: "POST" as const,
+      path: "/api/verify/bulk",
+      input: z.object({
+        csvBase64: z.string(),
+      }),
+      responses: {
+        200: z.object({
+          jobId: z.number(),
+          estimatedTime: z.number(),
+        }),
+        400: errorSchemas.validation,
+        401: errorSchemas.unauthorized,
+      },
+    },
+  },
+  jobs: {
+    get: {
+      method: "GET" as const,
+      path: "/api/verify/bulk/:id",
+      responses: {
+        200: z.custom<typeof bulkJobs.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
+    },
+    list: {
+      method: "GET" as const,
+      path: "/api/verify/bulk",
+      responses: {
+        200: z.array(z.custom<typeof bulkJobs.$inferSelect>()),
+      },
+    },
+  },
+  user: {
+    upgrade: {
+      method: "POST" as const,
+      path: "/api/user/upgrade",
+      input: z.object({
+        tier: z.enum(["starter", "pro", "ultimate"]),
+      }),
+      responses: {
+        200: z.object({ checkoutUrl: z.string() }),
+        401: errorSchemas.unauthorized,
+      },
+    },
+  },
+};
+
+export function buildUrl(path: string, params?: Record<string, string | number>): string {
+  let url = path;
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value));
+      }
+    });
+  }
+  return url;
+}

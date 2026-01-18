@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { useSingleVerify } from "@/hooks/use-verify";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Loader2, CheckCircle2, XCircle, AlertTriangle, Shield, Mail } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "framer-motion";
+
+export function EmailChecker() {
+  const [email, setEmail] = useState("");
+  const { mutate: verify, isPending, data, error, reset } = useSingleVerify();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) verify(email);
+  };
+
+  const getScoreColor = (score: number) => {
+    if (score >= 80) return "text-green-600 bg-green-50 border-green-200";
+    if (score >= 50) return "text-yellow-600 bg-yellow-50 border-yellow-200";
+    return "text-red-600 bg-red-50 border-red-200";
+  };
+
+  const CheckItem = ({ label, valid }: { label: string; valid: boolean }) => (
+    <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
+      <span className="text-sm font-medium text-muted-foreground">{label}</span>
+      {valid ? (
+        <CheckCircle2 className="h-5 w-5 text-green-500" />
+      ) : (
+        <XCircle className="h-5 w-5 text-red-500" />
+      )}
+    </div>
+  );
+
+  return (
+    <div className="w-full max-w-xl mx-auto space-y-6">
+      <Card className="glass-card overflow-hidden">
+        <CardHeader className="bg-primary/5 border-b border-primary/10">
+          <CardTitle className="flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" />
+            Verify Email Address
+          </CardTitle>
+          <CardDescription>
+            Check if an email is deliverable, real, and safe to send.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-6">
+          <form onSubmit={handleSubmit} className="flex gap-2">
+            <div className="relative flex-1">
+              <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
+              <Input
+                type="email"
+                placeholder="enter.email@example.com"
+                className="pl-10 h-11 text-base"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (data) reset();
+                }}
+                required
+              />
+            </div>
+            <Button type="submit" size="lg" className="h-11 px-8" disabled={isPending || !email}>
+              {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Verify"}
+            </Button>
+          </form>
+
+          {error && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 p-4 rounded-lg bg-destructive/10 text-destructive text-sm font-medium flex items-center gap-2"
+            >
+              <AlertTriangle className="h-4 w-4" />
+              {error.message}
+            </motion.div>
+          )}
+        </CardContent>
+      </Card>
+
+      <AnimatePresence>
+        {data && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+          >
+            <Card className="shadow-xl border-t-4 border-t-primary">
+              <CardContent className="p-6">
+                <div className="flex flex-col md:flex-row gap-8">
+                  {/* Score Section */}
+                  <div className="flex flex-col items-center justify-center p-4 min-w-[160px]">
+                    <div className={cn(
+                      "w-24 h-24 rounded-full flex items-center justify-center border-4 text-3xl font-bold mb-2 shadow-sm",
+                      getScoreColor(data.score)
+                    )}>
+                      {data.score}
+                    </div>
+                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Trust Score</span>
+                    <span className={cn(
+                      "mt-1 text-xs font-medium px-2 py-1 rounded-full",
+                      data.valid ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                    )}>
+                      {data.valid ? "DELIVERABLE" : "UNDELIVERABLE"}
+                    </span>
+                  </div>
+
+                  {/* Details Section */}
+                  <div className="flex-1 space-y-2">
+                    <h3 className="font-display font-semibold text-lg text-foreground mb-4">Verification Details</h3>
+                    <CheckItem label="Syntax Valid" valid={data.checks.syntax} />
+                    <CheckItem label="Domain Exists" valid={data.checks.domain} />
+                    <CheckItem label="MX Records Found" valid={data.checks.mx} />
+                    <CheckItem label="SMTP Server Active" valid={data.checks.smtp} />
+                    <div className="flex items-center justify-between py-2">
+                      <span className="text-sm font-medium text-muted-foreground">Not Disposable</span>
+                      {!data.checks.disposable ? (
+                        <CheckCircle2 className="h-5 w-5 text-green-500" />
+                      ) : (
+                        <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

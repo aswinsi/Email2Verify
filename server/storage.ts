@@ -1,38 +1,143 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
+import {
+  users, verifications, bulkJobs, apiUsage,
+  type User, type Verification, type BulkJob, type ApiUsage,
+  type InsertUser, type InsertVerification as InsertVerificationType, type InsertBulkJob as InsertBulkJobType
+} from "@shared/schema";
 
-// modify the interface with any CRUD methods
-// you might need
+// Fix type alias issues
+type InsertVerification = typeof verifications.$inferInsert;
+type InsertBulkJob = typeof bulkJobs.$inferInsert;
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  // User
+  getUser(id: number): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByFirebaseUid(uid: string): Promise<User | undefined>;
+  getUserByApiKey(apiKey: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUserCredits(id: number, credits: number): Promise<User>;
+  updateUserTier(id: number, tier: string): Promise<User>;
+  updateUserApiKey(id: number, apiKey: string): Promise<User>;
+
+  // Verifications
+  createVerification(verification: InsertVerification): Promise<Verification>;
+  getVerificationsByUserId(userId: number, limit?: number): Promise<Verification[]>;
+
+  // Bulk Jobs
+  createBulkJob(job: InsertBulkJob): Promise<BulkJob>;
+  getBulkJob(id: number): Promise<BulkJob | undefined>;
+  getBulkJobsByUserId(userId: number): Promise<BulkJob[]>;
+  updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string): Promise<BulkJob>;
+  getPendingBulkJobs(): Promise<BulkJob[]>;
+
+  // API Usage
+  logApiUsage(userId: number, endpoint: string, credits: number): Promise<ApiUsage>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getUserByFirebaseUid(uid: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.firebaseUid, uid));
+    return user;
+  }
+
+  async getUserByApiKey(apiKey: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.apiKey, apiKey));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUserCredits(id: number, credits: number): Promise<User> {
+    const [user] = await db.update(users)
+      .set({ credits })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateUserTier(id: number, tier: string): Promise<User> {
+    const [user] = await db.update(users)
+      .set({ tier })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateUserApiKey(id: number, apiKey: string): Promise<User> {
+    const [user] = await db.update(users)
+      .set({ apiKey })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async createVerification(verification: InsertVerification): Promise<Verification> {
+    const [v] = await db.insert(verifications).values(verification).returning();
+    return v;
+  }
+
+  async getVerificationsByUserId(userId: number, limit = 10): Promise<Verification[]> {
+    return db.select()
+      .from(verifications)
+      .where(eq(verifications.userId, userId))
+      .orderBy(desc(verifications.createdAt))
+      .limit(limit);
+  }
+
+  async createBulkJob(job: InsertBulkJob): Promise<BulkJob> {
+    const [j] = await db.insert(bulkJobs).values(job).returning();
+    return j;
+  }
+
+  async getBulkJob(id: number): Promise<BulkJob | undefined> {
+    const [job] = await db.select().from(bulkJobs).where(eq(bulkJobs.id, id));
+    return job;
+  }
+
+  async getBulkJobsByUserId(userId: number): Promise<BulkJob[]> {
+    return db.select()
+      .from(bulkJobs)
+      .where(eq(bulkJobs.userId, userId))
+      .orderBy(desc(bulkJobs.createdAt));
+  }
+
+  async updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string): Promise<BulkJob> {
+    const updates: Partial<BulkJob> = { status };
+    if (processed !== undefined) updates.processed = processed;
+    if (resultUrl !== undefined) updates.resultUrl = resultUrl;
+    
+    const [job] = await db.update(bulkJobs)
+      .set(updates)
+      .where(eq(bulkJobs.id, id))
+      .returning();
+    return job;
+  }
+
+  async getPendingBulkJobs(): Promise<BulkJob[]> {
+    return db.select().from(bulkJobs).where(eq(bulkJobs.status, "pending"));
+  }
+
+  async logApiUsage(userId: number, endpoint: string, credits: number): Promise<ApiUsage> {
+    const [usage] = await db.insert(apiUsage)
+      .values({ userId, endpoint, creditsUsed: credits })
+      .returning();
+    return usage;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

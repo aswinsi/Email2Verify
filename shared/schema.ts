@@ -1,18 +1,59 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  id: serial("id").primaryKey(),
+  email: text("email").unique().notNull(),
+  firebaseUid: text("firebase_uid").unique().notNull(),
+  apiKey: text("api_key").unique(),
+  credits: integer("credits").default(100).notNull(),
+  tier: text("tier").default("free").notNull(), // free, starter, pro, ultimate
+  dodoCustomerId: text("dodo_customer_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const verifications = pgTable("verifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  email: text("email").notNull(),
+  isValid: boolean("is_valid").notNull(),
+  checks: jsonb("checks").$type<{
+    syntax: boolean;
+    disposable: boolean;
+    domain: boolean;
+    mx: boolean;
+    smtp: boolean;
+  }>().notNull(),
+  score: integer("score").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
+export const bulkJobs = pgTable("bulk_jobs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  totalEmails: integer("total_emails").notNull(),
+  processed: integer("processed").default(0).notNull(),
+  status: text("status").notNull(), // pending, processing, completed, failed
+  resultUrl: text("result_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const apiUsage = pgTable("api_usage", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  endpoint: text("endpoint").notNull(),
+  creditsUsed: integer("credits_used").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// Zod Schemas
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, credits: true, tier: true, apiKey: true });
+export const insertVerificationSchema = createInsertSchema(verifications).omit({ id: true, createdAt: true });
+export const insertBulkJobSchema = createInsertSchema(bulkJobs).omit({ id: true, createdAt: true, processed: true, status: true, resultUrl: true });
+
+// Types
 export type User = typeof users.$inferSelect;
+export type Verification = typeof verifications.$inferSelect;
+export type BulkJob = typeof bulkJobs.$inferSelect;
+export type ApiUsage = typeof apiUsage.$inferSelect;
