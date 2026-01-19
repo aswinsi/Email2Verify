@@ -14,7 +14,11 @@ const resolveTxt = promisify(dns.resolveTxt);
 // --- Email Verification Logic ---
 
 const DISPOSABLE_DOMAINS = new Set([
-  "mailinator.com", "yopmail.com", "tempmail.com", "guerrillamail.com", "10minutemail.com"
+  "mailinator.com",
+  "yopmail.com",
+  "tempmail.com",
+  "guerrillamail.com",
+  "10minutemail.com",
 ]);
 
 async function verifyEmail(email: string) {
@@ -79,16 +83,21 @@ function startJobProcessor() {
       for (const job of pendingJobs) {
         // Mark processing
         await storage.updateBulkJobStatus(job.id, "processing");
-        
+
         // Mock processing delay & logic
         // In real app: fetch CSV, parse, verify each row, save results
         // Here: just simulate it
         console.log(`Processing job ${job.id}...`);
-        
-        await new Promise(r => setTimeout(r, 5000)); // Simulate work
-        
+
+        await new Promise((r) => setTimeout(r, 5000)); // Simulate work
+
         // Mark complete
-        await storage.updateBulkJobStatus(job.id, "completed", job.totalEmails, "https://example.com/results.csv");
+        await storage.updateBulkJobStatus(
+          job.id,
+          "completed",
+          job.totalEmails,
+          "https://example.com/results.csv",
+        );
       }
     } catch (err) {
       console.error("Job processor error:", err);
@@ -98,9 +107,8 @@ function startJobProcessor() {
 
 export async function registerRoutes(
   httpServer: Server,
-  app: Express
+  app: Express,
 ): Promise<Server> {
-
   // Start background jobs
   startJobProcessor();
 
@@ -109,18 +117,11 @@ export async function registerRoutes(
     try {
       const { idToken, email } = api.auth.login.input.parse(req.body);
       
-      // Verification of idToken should happen here using firebase-admin
-      // For MVP Lite, we trust the client's email/token (INSECURE - for MVP only)
-      // TODO: Install firebase-admin and verify token
-      
-      // Check if user exists, else create
       let user = await storage.getUserByEmail(email);
       if (!user) {
-        // Create new user
-        // Extract uid from token or just use a placeholder if skipping verification
-        const firebaseUid = "mock_" + crypto.randomBytes(8).toString("hex"); 
+        const firebaseUid = "mock_" + crypto.randomBytes(8).toString("hex");
         const apiKey = "sk_" + crypto.randomBytes(16).toString("hex");
-        
+
         user = await storage.createUser({
           email,
           firebaseUid,
@@ -128,23 +129,33 @@ export async function registerRoutes(
         });
       }
       
-      // We might want to set a session cookie here if using session auth,
-      // but if we are stateless JWT based, we just return the user.
+      // Set session
+      (req.session as any).userId = user.id;
       res.json(user);
     } catch (err) {
+      console.error("Login error:", err);
       res.status(400).json({ message: "Invalid request" });
     }
   });
 
   app.get(api.auth.me.path, async (req, res) => {
-    // Mock: assuming client sends email in header for MVP identification if no session
-    // In real app, verify Bearer token
-    const apiKey = req.headers['x-api-key'] as string;
-    if (apiKey) {
-      const user = await storage.getUserByApiKey(apiKey);
-      if (user) return res.json(user);
+    try {
+      const userId = (req.session as any).userId;
+      if (userId) {
+        const user = await storage.getUser(userId);
+        if (user) return res.json(user);
+      }
+
+      const apiKey = req.headers["x-api-key"] as string;
+      if (apiKey) {
+        const user = await storage.getUserByApiKey(apiKey);
+        if (user) return res.json(user);
+      }
+      res.status(401).json({ message: "Unauthorized" });
+    } catch (err) {
+      console.error("Auth me error:", err);
+      res.status(500).json({ message: "Internal server error" });
     }
-    res.status(401).json({ message: "Unauthorized" });
   });
 
   app.post(api.auth.apiKey.path, async (req, res) => {
@@ -160,28 +171,38 @@ export async function registerRoutes(
   app.post(api.verify.single.path, async (req, res) => {
     try {
       const { email } = api.verify.single.input.parse(req.body);
-      
+
       // Auth check
       let user = null;
-      const apiKey = req.headers['x-api-key'] as string;
-      if (apiKey) {
-        user = await storage.getUserByApiKey(apiKey);
+      const userIdFromSession = (req.session as any).userId;
+      if (userIdFromSession) {
+        user = await storage.getUser(userIdFromSession);
       } else {
-         // Fallback to user 1 for registered users who haven't set up keys yet
-         user = await storage.getUser(1);
+        const apiKey = req.headers["x-api-key"] as string;
+        if (apiKey) {
+          user = await storage.getUserByApiKey(apiKey);
+        }
       }
 
       // Guest access allowed for single check
       const isGuest = !user;
       const userId = user?.id || null;
-      
+
       if (!isGuest && user && user.credits <= 0) {
         return res.status(402).json({ message: "Insufficient credits" });
       }
 
-      // Verify
-      const result = await verifyEmail(email);
-      
+      // Verify with detailed error logging
+      let result;
+      try {
+        result = await verifyEmail(email);
+      } catch (err: any) {
+        console.error("Verification logic error:", err);
+        return res.status(500).json({
+          message: `Verification failed: ${err.message}`,
+        });
+      }
+
       // Save verification (userId can be null for guests)
       await storage.createVerification({
         userId,
@@ -192,18 +213,21 @@ export async function registerRoutes(
           disposable: result.disposable,
           domain: result.domain,
           mx: result.mx,
-          smtp: result.smtp
+          smtp: result.smtp,
         },
-        score: result.score
+        score: result.score,
       });
-      
+
       // Deduct credit only for logged in users
-      let creditsRemaining = 0;
+      let creditsRemainingValue = 0;
       if (!isGuest && user) {
-        const updatedUser = await storage.updateUserCredits(user.id, user.credits - 1);
-        creditsRemaining = updatedUser.credits;
+        const updatedUser = await storage.updateUserCredits(
+          user.id,
+          user.credits - 1,
+        );
+        creditsRemainingValue = updatedUser.credits;
       }
-      
+
       res.json({
         email,
         valid: result.valid,
@@ -212,12 +236,13 @@ export async function registerRoutes(
           disposable: result.disposable,
           domain: result.domain,
           mx: result.mx,
-          smtp: result.smtp
+          smtp: result.smtp,
         },
         score: result.score,
-        creditsRemaining: isGuest ? 999999 : creditsRemaining
+        creditsRemaining: isGuest ? 999999 : creditsRemainingValue,
       });
     } catch (err) {
+      console.error("Single verify endpoint error:", err);
       res.status(400).json({ message: "Error verifying email" });
     }
   });
@@ -225,25 +250,25 @@ export async function registerRoutes(
   // Verify Bulk
   app.post(api.verify.bulk.path, async (req, res) => {
     try {
-    // Auth check
-    let user = null;
-    const apiKey = req.headers['x-api-key'] as string;
-    if (apiKey) {
-      user = await storage.getUserByApiKey(apiKey);
-    } else {
+      // Auth check
+      let user = null;
+      const apiKey = req.headers["x-api-key"] as string;
+      if (apiKey) {
+        user = await storage.getUserByApiKey(apiKey);
+      } else {
         user = await storage.getUser(1);
-    }
-    
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-    const userId = user.id;
-      
+      }
+
+      if (!user) return res.status(401).json({ message: "Unauthorized" });
+      const userId = user.id;
+
       // Create Job
       const job = await storage.createBulkJob({
         userId,
         totalEmails: 100, // TODO: Parse CSV to get count
         status: "pending",
       });
-      
+
       res.json({ jobId: job.id, estimatedTime: 60 });
     } catch (err) {
       res.status(400).json({ message: "Invalid CSV" });
@@ -255,9 +280,9 @@ export async function registerRoutes(
     if (!job) return res.status(404).json({ message: "Job not found" });
     res.json(job);
   });
-  
+
   app.get(api.jobs.list.path, async (req, res) => {
-    const userId = 1; // TODO: Real auth
+    const userId = (req.session as any).userId || 1; // TODO: Real auth
     const jobs = await storage.getBulkJobsByUserId(userId);
     res.json(jobs);
   });
