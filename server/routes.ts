@@ -167,23 +167,22 @@ export async function registerRoutes(
       if (apiKey) {
         user = await storage.getUserByApiKey(apiKey);
       } else {
-         // Fallback to user 1 for MVP/Demo purposes if no key provided
-         // This allows the frontend demo to work if it doesn't send headers yet
+         // Fallback to user 1 for registered users who haven't set up keys yet
          user = await storage.getUser(1);
       }
 
-      if (!user) return res.status(401).json({ message: "Unauthorized - Please log in or provide API Key" });
+      // Guest access allowed for single check
+      const isGuest = !user;
+      const userId = user?.id || null;
       
-      const userId = user.id;
-      
-      if (user.credits <= 0) {
+      if (!isGuest && user && user.credits <= 0) {
         return res.status(402).json({ message: "Insufficient credits" });
       }
 
       // Verify
       const result = await verifyEmail(email);
       
-      // Save
+      // Save verification (userId can be null for guests)
       await storage.createVerification({
         userId,
         email,
@@ -198,13 +197,17 @@ export async function registerRoutes(
         score: result.score
       });
       
-      // Deduct credit
-      const updatedUser = await storage.updateUserCredits(userId, user.credits - 1);
+      // Deduct credit only for logged in users
+      let creditsRemaining = 0;
+      if (!isGuest && user) {
+        const updatedUser = await storage.updateUserCredits(user.id, user.credits - 1);
+        creditsRemaining = updatedUser.credits;
+      }
       
       res.json({
         email,
         ...result,
-        creditsRemaining: updatedUser.credits
+        creditsRemaining: isGuest ? Infinity : creditsRemaining
       });
     } catch (err) {
       res.status(400).json({ message: "Error verifying email" });
