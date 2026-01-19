@@ -250,28 +250,49 @@ export async function registerRoutes(
   // Verify Bulk
   app.post(api.verify.bulk.path, async (req, res) => {
     try {
+      const { csvBase64 } = api.verify.bulk.input.parse(req.body);
+      
       // Auth check
       let user = null;
-      const apiKey = req.headers["x-api-key"] as string;
-      if (apiKey) {
-        user = await storage.getUserByApiKey(apiKey);
+      const userIdFromSession = (req.session as any).userId;
+      if (userIdFromSession) {
+        user = await storage.getUser(userIdFromSession);
       } else {
-        user = await storage.getUser(1);
+        const apiKey = req.headers["x-api-key"] as string;
+        if (apiKey) {
+          user = await storage.getUserByApiKey(apiKey);
+        }
       }
 
       if (!user) return res.status(401).json({ message: "Unauthorized" });
       const userId = user.id;
 
+      // Check tier and limits
+      // For MVP: Free tier allows up to 10 emails
+      const csvContent = Buffer.from(csvBase64, 'base64').toString('utf-8');
+      const emailCount = csvContent.split('\n').filter(line => line.trim().includes('@')).length;
+      
+      if (user.tier === 'free' && emailCount > 10) {
+        return res.status(403).json({ 
+          message: "Free tier is limited to 10 emails per bulk job. Please upgrade for more." 
+        });
+      }
+
+      if (user.credits < emailCount) {
+        return res.status(402).json({ message: "Insufficient credits for this bulk job" });
+      }
+
       // Create Job
       const job = await storage.createBulkJob({
         userId,
-        totalEmails: 100, // TODO: Parse CSV to get count
+        totalEmails: emailCount,
         status: "pending",
       });
 
-      res.json({ jobId: job.id, estimatedTime: 60 });
+      res.json({ jobId: job.id, estimatedTime: Math.ceil(emailCount * 0.5) });
     } catch (err) {
-      res.status(400).json({ message: "Invalid CSV" });
+      console.error("Bulk verify error:", err);
+      res.status(400).json({ message: "Invalid CSV or request" });
     }
   });
 
