@@ -161,10 +161,20 @@ export async function registerRoutes(
     try {
       const { email } = api.verify.single.input.parse(req.body);
       
-      // Auth check (mock user 1 or check API key)
-      const userId = 1; // TODO: Real auth
-      const user = await storage.getUser(userId);
-      if (!user) return res.status(401).json({ message: "Unauthorized" });
+      // Auth check
+      let user = null;
+      const apiKey = req.headers['x-api-key'] as string;
+      if (apiKey) {
+        user = await storage.getUserByApiKey(apiKey);
+      } else {
+         // Fallback to user 1 for MVP/Demo purposes if no key provided
+         // This allows the frontend demo to work if it doesn't send headers yet
+         user = await storage.getUser(1);
+      }
+
+      if (!user) return res.status(401).json({ message: "Unauthorized - Please log in or provide API Key" });
+      
+      const userId = user.id;
       
       if (user.credits <= 0) {
         return res.status(402).json({ message: "Insufficient credits" });
@@ -204,8 +214,17 @@ export async function registerRoutes(
   // Verify Bulk
   app.post(api.verify.bulk.path, async (req, res) => {
     try {
-      const { csvBase64 } = api.verify.bulk.input.parse(req.body);
-      const userId = 1; // TODO: Real auth
+    // Auth check
+    let user = null;
+    const apiKey = req.headers['x-api-key'] as string;
+    if (apiKey) {
+      user = await storage.getUserByApiKey(apiKey);
+    } else {
+        user = await storage.getUser(1);
+    }
+    
+    if (!user) return res.status(401).json({ message: "Unauthorized" });
+    const userId = user.id;
       
       // Create Job
       const job = await storage.createBulkJob({
