@@ -206,8 +206,16 @@ export async function registerRoutes(
       
       res.json({
         email,
-        ...result,
-        creditsRemaining: isGuest ? Infinity : creditsRemaining
+        valid: result.valid,
+        checks: {
+          syntax: result.syntax,
+          disposable: result.disposable,
+          domain: result.domain,
+          mx: result.mx,
+          smtp: result.smtp
+        },
+        score: result.score,
+        creditsRemaining: isGuest ? 999999 : creditsRemaining
       });
     } catch (err) {
       res.status(400).json({ message: "Error verifying email" });
