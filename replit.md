@@ -1,0 +1,76 @@
+# Email2Verify
+
+## Overview
+
+Email2Verify is a self-hosted email verification SaaS platform that provides single and bulk email verification capabilities. The application validates email addresses through multiple verification layers including syntax validation, disposable domain detection, DNS checks (MX records, SPF), and SMTP verification. It features user authentication via Firebase, a credit-based usage system, and tiered pricing plans.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Routing**: Wouter for client-side routing with protected route wrappers
+- **State Management**: TanStack React Query for server state management and caching
+- **Styling**: Tailwind CSS with CSS variables for theming, shadcn/ui component library (New York style)
+- **Animations**: Framer Motion for UI transitions
+- **Build Tool**: Vite with custom path aliases (@/, @shared/, @assets/)
+
+### Backend Architecture
+- **Framework**: Express.js 5 with TypeScript
+- **API Design**: Type-safe API contracts defined in `shared/routes.ts` using Zod schemas
+- **Server Pattern**: Single HTTP server serving both API routes and static frontend assets
+- **Development**: Hot module replacement via Vite middleware in development mode
+
+### Data Layer
+- **Database**: PostgreSQL with Drizzle ORM
+- **Schema Location**: `shared/schema.ts` contains all database table definitions
+- **Migrations**: Drizzle Kit for database migrations (`drizzle-kit push`)
+- **Storage Pattern**: Repository pattern implemented in `server/storage.ts` with a `DatabaseStorage` class
+
+### Authentication
+- **Provider**: Firebase Authentication with Google Sign-In
+- **Flow**: Client obtains Firebase ID token, server validates and creates/retrieves user session
+- **Session Management**: Server-side session handling with connect-pg-simple for PostgreSQL session storage
+
+### Email Verification Engine
+Multi-layer verification approach:
+1. Syntax validation (regex pattern matching)
+2. Disposable domain detection (hardcoded blocklist + database table)
+3. DNS checks (domain A record, MX records, SPF records)
+4. SMTP verification
+5. Deliverability scoring (0-100 scale)
+
+### Shared Code Structure
+- `shared/schema.ts`: Database schema definitions and Zod validation schemas
+- `shared/routes.ts`: API endpoint contracts with request/response type definitions
+- Type safety enforced across frontend and backend through shared types
+
+## External Dependencies
+
+### Authentication
+- **Firebase Auth**: Google Sign-In provider for user authentication
+- Environment variables: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`
+
+### Database
+- **PostgreSQL**: Primary data store
+- Environment variable: `DATABASE_URL`
+- Uses `pg` driver with Drizzle ORM
+
+### Payment Processing
+- **Dodo Payments**: Planned integration for subscription billing
+- Pricing tiers: Free (100/mo), Starter ($19, 25K/mo), Pro ($49, 100K/mo), Ultimate ($199, 1M/mo)
+
+### UI Components
+- **shadcn/ui**: Component library built on Radix UI primitives
+- **Radix UI**: Accessible component primitives (dialog, dropdown, toast, etc.)
+- **Recharts**: Dashboard analytics visualization
+- **Embla Carousel**: Carousel component
+
+### Build & Development
+- **Vite**: Frontend build tool and dev server
+- **esbuild**: Server-side bundling for production
+- **tsx**: TypeScript execution for development
+- Replit-specific plugins for development experience
