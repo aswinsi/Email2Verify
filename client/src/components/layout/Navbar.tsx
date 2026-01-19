@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Menu, X, ShieldCheck, LayoutDashboard, Zap, LogOut } from "lucide-react";
+import { Loader2, Menu, X, ShieldCheck, LayoutDashboard, Zap, LogOut, User as UserIcon } from "lucide-react";
 import { useState } from "react";
 
 export function Navbar() {
@@ -22,6 +22,8 @@ export function Navbar() {
     { href: "/pricing", label: "Pricing" },
     { href: "/docs", label: "API Docs" },
   ];
+
+  const isAuthenticated = !!user;
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
@@ -48,26 +50,27 @@ export function Navbar() {
             
             {isLoading ? (
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            ) : user ? (
+            ) : isAuthenticated ? (
               <div className="flex items-center gap-4">
                 <Link href="/dashboard">
-                  <Button variant={location === "/dashboard" ? "secondary" : "ghost"}>
+                  <Button variant={location === "/dashboard" ? "secondary" : "ghost"} className="flex items-center gap-2">
+                    <LayoutDashboard className="h-4 w-4" />
                     Dashboard
                   </Button>
                 </Link>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-9 w-9 rounded-full">
-                      <Avatar className="h-9 w-9">
+                    <Button variant="ghost" className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20">
+                      <Avatar className="h-9 w-9 border border-border">
                         <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`} />
                         <AvatarFallback>{user.email[0].toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuContent align="end" className="w-56 mt-2">
                     <div className="flex items-center justify-start gap-2 p-2">
                       <div className="flex flex-col space-y-1 leading-none">
-                        <p className="font-medium">{user.email}</p>
+                        <p className="font-medium text-sm truncate max-w-[180px]">{user.email}</p>
                         <p className="text-xs text-muted-foreground">{user.credits} credits left</p>
                       </div>
                     </div>
@@ -77,9 +80,9 @@ export function Navbar() {
                         <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
                       </DropdownMenuItem>
                     </Link>
-                    <Link href="/verify">
+                    <Link href="/bulk">
                       <DropdownMenuItem className="cursor-pointer">
-                        <Zap className="mr-2 h-4 w-4" /> Verify Email
+                        <Zap className="mr-2 h-4 w-4" /> Bulk Verification
                       </DropdownMenuItem>
                     </Link>
                     <DropdownMenuSeparator />
@@ -90,8 +93,8 @@ export function Navbar() {
                 </DropdownMenu>
               </div>
             ) : (
-              <Button onClick={() => login()} disabled={isLoggingIn}>
-                {isLoggingIn ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              <Button onClick={() => login()} disabled={isLoggingIn} className="flex items-center gap-2">
+                {isLoggingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserIcon className="h-4 w-4" />}
                 Sign In
               </Button>
             )}
@@ -120,11 +123,16 @@ export function Navbar() {
             </Link>
           ))}
           <div className="pt-2 border-t">
-            {user ? (
+            {isAuthenticated ? (
               <div className="space-y-2">
                 <Link href="/dashboard" onClick={() => setIsOpen(false)}>
                   <Button className="w-full justify-start" variant="outline">
                     <LayoutDashboard className="mr-2 h-4 w-4" /> Dashboard
+                  </Button>
+                </Link>
+                <Link href="/bulk" onClick={() => setIsOpen(false)}>
+                  <Button className="w-full justify-start" variant="outline">
+                    <Zap className="mr-2 h-4 w-4" /> Bulk Verification
                   </Button>
                 </Link>
                 <Button variant="destructive" className="w-full justify-start" onClick={() => { logout(); setIsOpen(false); }}>
@@ -132,7 +140,8 @@ export function Navbar() {
                 </Button>
               </div>
             ) : (
-              <Button className="w-full" onClick={() => { login(); setIsOpen(false); }}>
+              <Button className="w-full" onClick={() => { login(); setIsOpen(false); }} disabled={isLoggingIn}>
+                {isLoggingIn ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Sign In
               </Button>
             )}
