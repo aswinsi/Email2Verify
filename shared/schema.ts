@@ -25,7 +25,7 @@ export const verifications = pgTable("verifications", {
     mx: boolean;
     smtp: boolean;
   }>().notNull(),
-  score: integer("score").notNull(),
+  score: integer("score").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -49,9 +49,13 @@ export const apiUsage = pgTable("api_usage", {
 });
 
 // Zod Schemas
-export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, credits: true, tier: true, apiKey: true });
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
 export const insertVerificationSchema = createInsertSchema(verifications).omit({ id: true, createdAt: true });
-export const insertBulkJobSchema = createInsertSchema(bulkJobs).omit({ id: true, createdAt: true, processed: true, status: true, resultUrl: true });
+export const insertBulkJobSchema = createInsertSchema(bulkJobs).omit({ id: true, createdAt: true, processed: true, resultUrl: true });
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type InsertVerification = z.infer<typeof insertVerificationSchema>;
+export type InsertBulkJob = z.infer<typeof insertBulkJobSchema>;
 
 // Types
 export type User = typeof users.$inferSelect;

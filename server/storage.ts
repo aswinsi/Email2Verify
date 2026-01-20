@@ -3,12 +3,8 @@ import { eq, desc } from "drizzle-orm";
 import {
   users, verifications, bulkJobs, apiUsage,
   type User, type Verification, type BulkJob, type ApiUsage,
-  type InsertUser, type InsertVerification as InsertVerificationType, type InsertBulkJob as InsertBulkJobType
+  type InsertUser, type InsertVerification, type InsertBulkJob
 } from "@shared/schema";
-
-// Fix type alias issues
-type InsertVerification = typeof verifications.$inferInsert;
-type InsertBulkJob = typeof bulkJobs.$inferInsert;
 
 export interface IStorage {
   // User

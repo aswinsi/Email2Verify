@@ -334,9 +334,11 @@ function startJobProcessor() {
           );
 
           // Deduct credits
-          const user = await storage.getUser(jobData.userId);
-          if (user) {
-            await storage.updateUserCredits(user.id, user.credits - job.totalEmails);
+          if (jobData.userId) {
+            const user = await storage.getUser(jobData.userId);
+            if (user && typeof user.credits === 'number') {
+              await storage.updateUserCredits(user.id, (user.credits as number) - job.totalEmails);
+            }
           }
 
           console.log(`Job ${job.id} completed successfully`);
@@ -372,7 +374,7 @@ export async function registerRoutes(
           email,
           firebaseUid,
           apiKey,
-        });
+        } as any);
       }
       
       // Set session
@@ -407,7 +409,7 @@ export async function registerRoutes(
   app.post(api.auth.apiKey.path, async (req, res) => {
     // Generate new key
     // Need user context. Mocking user 1 for now if no auth middleware
-    const userId = 1; // TODO: Get from auth context
+    const userId = (req.session as any).userId || 1; 
     const apiKey = "sk_" + crypto.randomBytes(16).toString("hex");
     await storage.updateUserApiKey(userId, apiKey);
     res.json({ apiKey });
@@ -453,20 +455,20 @@ export async function registerRoutes(
       await storage.createVerification({
         userId,
         email,
-        isValid: result.valid,
+        isValid: !!result.deliverable,
         checks: {
-          syntax: result.syntax,
-          disposable: result.disposable,
-          domain: result.domain,
-          mx: result.mx,
-          smtp: result.smtp,
+          syntax: !!result.syntax,
+          disposable: !!result.disposable,
+          domain: !!result.domain,
+          mx: !!result.mx,
+          smtp: !!result.smtp,
         },
-        score: result.score,
-      });
+        score: 0,
+      } as any);
 
       // Deduct credit only for logged in users
       let creditsRemainingValue = 0;
-      if (!isGuest && user) {
+      if (!isGuest && user && typeof user.credits === 'number') {
         const updatedUser = await storage.updateUserCredits(
           user.id,
           user.credits - 1,
@@ -533,7 +535,7 @@ export async function registerRoutes(
         totalEmails: emailCount,
         status: "pending",
         csvData: csvBase64, // Store the CSV data
-      });
+      } as any);
 
       res.json({ jobId: job.id, estimatedTime: Math.ceil(emailCount * 0.5) });
     } catch (err) {
