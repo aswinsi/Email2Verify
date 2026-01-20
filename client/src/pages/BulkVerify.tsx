@@ -116,17 +116,17 @@ export default function BulkVerify() {
                 <CardTitle className="text-lg flex items-center justify-between">
                   <span>Job Progress</span>
                   <span className="text-sm font-normal text-muted-foreground uppercase tracking-wider">
-                    {(jobStatus as any).status}
+                    {String((jobStatus as any).status)}
                   </span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex justify-between text-sm mb-1">
-                    <span>{(jobStatus as any).processedEmails} of {(jobStatus as any).totalEmails} verified</span>
-                    <span>{Math.round(((jobStatus as any).processedEmails / (jobStatus as any).totalEmails) * 100)}%</span>
+                    <span>{Number((jobStatus as any).processedEmails)} of {Number((jobStatus as any).totalEmails)} verified</span>
+                    <span>{Math.round((Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100)}%</span>
                   </div>
-                  <Progress value={((jobStatus as any).processedEmails / (jobStatus as any).totalEmails) * 100} className="h-2" />
+                  <Progress value={(Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100} className="h-2" />
                   
                   {(jobStatus as any).status === 'completed' && (
                     <div className="flex items-center justify-between pt-2">
@@ -135,7 +135,7 @@ export default function BulkVerify() {
                         Verification complete
                       </div>
                       <Button asChild size="sm" variant="default" className="gap-2">
-                        <a href={(jobStatus as any).resultUrl || "#"} download={`results_${activeJobId}.csv`}>
+                        <a href={String((jobStatus as any).resultUrl || "#")} download={`results_${activeJobId}.csv`}>
                           <Download className="h-4 w-4" /> Download Results
                         </a>
                       </Button>
