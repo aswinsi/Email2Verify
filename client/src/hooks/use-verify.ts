@@ -83,9 +83,11 @@ export function useBulkJob(id: number) {
       return api.jobs.get.responses[200].parse(await res.json());
     },
     // Poll every 5 seconds if status is processing
-    refetchInterval: (data) => 
-      data?.state.status === "processing" || data?.state.status === "pending" 
+    refetchInterval: (query) => {
+      const data = query.state.data as any;
+      return data?.status === "processing" || data?.status === "pending" 
         ? 5000 
-        : false,
+        : false;
+    },
   });
 }

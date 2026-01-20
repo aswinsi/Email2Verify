@@ -121,6 +121,16 @@ export function EmailChecker() {
                     <CheckItem label="Domain Exists" valid={data.checks.domain} />
                     <CheckItem label="MX Records Found" valid={data.checks.mx} />
                     <CheckItem label="SMTP Server Active" valid={data.checks.smtp} />
+                    <div className="flex items-center justify-between py-2 border-b border-border/50">
+                      <span className="text-sm font-medium text-muted-foreground">Mailbox Exists</span>
+                      {data.mailboxExists === true ? (
+                        <CheckCircle2 className="h-5 w-5 text-green-500" />
+                      ) : data.mailboxExists === false ? (
+                        <XCircle className="h-5 w-5 text-red-500" />
+                      ) : (
+                        <AlertTriangle className="h-5 w-5 text-yellow-500" />
+                      )}
+                    </div>
                     <div className="flex items-center justify-between py-2">
                       <span className="text-sm font-medium text-muted-foreground">Not Disposable</span>
                       {!data.checks.disposable ? (

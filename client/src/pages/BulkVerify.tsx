@@ -123,9 +123,10 @@ export default function BulkVerify() {
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex justify-between text-sm mb-1">
-                    <span>{Number((jobStatus as any).processedEmails)} of {Number((jobStatus as any).totalEmails)} verified</span>
-                    <span>{Math.round((Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100)}%</span>
-                  </div>
+                    <span> {Number((jobStatus as any).totalEmails)} Emails</span>
+                    {/* <span>{Math.round((Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100)}%</span>
+                    */}
+                  </div> 
                   <Progress value={(Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100} className="h-2" />
                   
                   {(jobStatus as any).status === 'completed' && (

@@ -143,6 +143,7 @@ async function verifyEmail(email: string) {
     domain: false,
     mx: false,
     smtp: false,
+    mailboxExists: null as boolean | null,
     mxRecords: [] as string[],
     smtpProvider: null as string | null,
     domainAge: null as number | null,
@@ -189,36 +190,69 @@ async function verifyEmail(email: string) {
     return { ...results, deliverable: false };
   }
 
-  // 4. SMTP Check (simplified for Replit constraints)
-  // Real SMTP verification requires connecting to port 25
-  // This is often blocked in cloud environments
+  // 4. SMTP Check with Mailbox Probing
   if (results.mx && results.mxRecords.length > 0) {
     try {
       const smtpHost = results.mxRecords[0];
-      // Attempt TCP connection to verify SMTP server is reachable
       await new Promise((resolve, reject) => {
         const socket = net.createConnection(25, smtpHost);
         const timeout = setTimeout(() => {
           socket.destroy();
           reject(new Error('SMTP connection timeout'));
-        }, 5000);
+        }, 10000);
+
+        let step = 0;
+        const send = (data: string) => {
+          if (!socket.destroyed) socket.write(data + '\r\n');
+        };
+
+        socket.on('data', (data) => {
+          const response = data.toString();
+          const code = parseInt(response.substring(0, 3));
+
+          if (step === 0 && code === 220) {
+            send(`EHLO email2verify.com`);
+            step = 1;
+          } else if (step === 1 && code === 250) {
+            send(`MAIL FROM:<verify@email2verify.com>`);
+            step = 2;
+          } else if (step === 2 && code === 250) {
+            // Apply a small random delay before RCPT TO
+            setTimeout(() => {
+              send(`RCPT TO:<${email}>`);
+              step = 3;
+            }, Math.random() * 500 + 500);
+          } else if (step === 3) {
+            results.smtp = true;
+            if (code === 250 || code === 251 || response.includes('2.1.5')) {
+              results.mailboxExists = true;
+            } else if (code === 550 || code === 551 || code === 554 || response.includes('5.1.1')) {
+              results.mailboxExists = false;
+            }
+            send('QUIT');
+            socket.end();
+            resolve(true);
+          }
+        });
 
         socket.on('connect', () => {
-          clearTimeout(timeout);
           results.smtp = true;
-          socket.end();
-          resolve(true);
         });
 
         socket.on('error', (err) => {
           clearTimeout(timeout);
           reject(err);
         });
+
+        socket.on('end', () => {
+          clearTimeout(timeout);
+          resolve(true);
+        });
       });
     } catch (err) {
-      // If SMTP connection fails, assume it's due to network restrictions
-      // Mark as true if MX exists (conservative approach for MVP)
+      // Replit network restrictions often block port 25
       results.smtp = results.mx;
+      results.mailboxExists = null; // Mark as unknown if connection fails
     }
   }
 
@@ -226,7 +260,13 @@ async function verifyEmail(email: string) {
   results.domainAge = await getDomainAge(domain);
 
   // Deliverable determination
-  const deliverable = results.syntax && !results.disposable && results.domain && results.mx && results.smtp;
+  // Now includes mailbox existence check if available
+  const deliverable = results.syntax && 
+                     !results.disposable && 
+                     results.domain && 
+                     results.mx && 
+                     results.smtp && 
+                     (results.mailboxExists !== false);
 
   return { ...results, deliverable };
 }
@@ -266,6 +306,7 @@ function startJobProcessor() {
               results.push({
                 email,
                 deliverable: verificationResult.deliverable,
+                mailboxExists: verificationResult.mailboxExists,
                 syntax: verificationResult.syntax,
                 disposable: verificationResult.disposable,
                 domain: verificationResult.domain,
@@ -287,6 +328,7 @@ function startJobProcessor() {
                   domain: verificationResult.domain,
                   mx: verificationResult.mx,
                   smtp: verificationResult.smtp,
+                  mailboxExists: verificationResult.mailboxExists,
                 },
                 score: 0, // No longer using score
               });
@@ -315,9 +357,9 @@ function startJobProcessor() {
 
           // Generate results CSV
           const resultsCsv = [
-            'Email,Deliverable,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age',
+            'Email,Deliverable,Mailbox Exists,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age',
             ...results.map(r => 
-              `${r.email},${r.deliverable},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`
+              `${r.email},${r.deliverable},${r.mailboxExists === null ? 'Unknown' : r.mailboxExists},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`
             )
           ].join('\n');
 
@@ -479,12 +521,14 @@ export async function registerRoutes(
       res.json({
         email,
         deliverable: result.deliverable,
+        mailboxExists: result.mailboxExists,
         checks: {
           syntax: result.syntax,
           disposable: result.disposable,
           domain: result.domain,
           mx: result.mx,
           smtp: result.smtp,
+          mailboxExists: result.mailboxExists,
         },
         mxRecords: result.mxRecords,
         smtpProvider: result.smtpProvider,

@@ -24,6 +24,7 @@ export const verifications = pgTable("verifications", {
     domain: boolean;
     mx: boolean;
     smtp: boolean;
+    mailboxExists: boolean | null;
   }>().notNull(),
   score: integer("score").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),

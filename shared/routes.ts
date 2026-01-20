@@ -61,15 +61,17 @@ export const api = {
       responses: {
         200: z.object({
           email: z.string(),
-          deliverable: z.boolean(), // CHANGED from 'valid'
+          deliverable: z.boolean(),
+          mailboxExists: z.boolean().nullable(),
           checks: z.object({
             syntax: z.boolean(),
             disposable: z.boolean(),
             domain: z.boolean(),
             mx: z.boolean(),
             smtp: z.boolean(),
+            mailboxExists: z.boolean().nullable(),
           }),
-          mxRecords: z.array(z.string()).optional(), // ADDED
+          mxRecords: z.array(z.string()).optional(),
           smtpProvider: z.string().nullable().optional(), // ADDED
           domainAge: z.number().nullable().optional(), // ADDED
           creditsRemaining: z.number(),
