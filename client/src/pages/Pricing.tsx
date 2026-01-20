@@ -12,7 +12,7 @@ const plans = [
     price: "$0",
     desc: "Perfect for testing",
     credits: 100,
-    features: ["100 verifications/mo", "Single email verification", "Standard API Access"],
+    features: ["100 credits/mo", "Single email verification", "Bulk upload (max 10 emails)", "High Speed API"],
     button: "Current Plan",
     popular: false
   },
@@ -21,29 +21,29 @@ const plans = [
     name: "Starter",
     price: "$29",
     desc: "For small businesses",
-    credits: 5000,
-    features: ["5,000 verifications/mo", "Bulk CSV Upload", "High-speed API", "Email Support"],
+    credits: "Unlimited",
+    features: ["Unlimited Credits", "Bulk upload (max 100 emails)", "High Speed API", "Email Support"],
     button: "Upgrade",
     popular: false
   },
   {
     id: "pro",
     name: "Pro",
-    price: "$99",
+    price: "$49",
     desc: "For scaling teams",
-    credits: 25000,
-    features: ["25,000 verifications/mo", "Priority Processing", "Advanced Reporting", "Priority Support"],
+    credits: "Unlimited",
+    features: ["Unlimited Credits", "Bulk upload (max 1000 emails)", "High Speed API", "Priority Support"],
     button: "Upgrade",
     popular: true
   },
   {
-    id: "ultimate",
-    name: "Ultimate",
-    price: "$299",
+    id: "ultra",
+    name: "Ultra",
+    price: "Custom",
     desc: "For high volume",
-    credits: 100000,
-    features: ["100,000 verifications/mo", "Dedicated Infrastructure", "SLA Guarantee", "24/7 Phone Support"],
-    button: "Upgrade",
+    credits: "Unlimited",
+    features: ["Unlimited Credits", "Bulk upload (max 10000 emails)", "High Speed API", "Dedicated Support"],
+    button: "Contact Us",
     popular: false
   }
 ];

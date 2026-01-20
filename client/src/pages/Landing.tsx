@@ -50,6 +50,14 @@ export default function Landing() {
             transition={{ delay: 0.2, duration: 0.5 }}
           >
             <EmailChecker />
+            <div className="mt-8 text-center">
+              <Button size="lg" variant="outline" className="gap-2" asChild>
+                <Link href="/bulk">
+                  <UploadCloud className="h-4 w-4" />
+                  Sign in for Free Bulk Verification
+                </Link>
+              </Button>
+            </div>
           </motion.div>
         </div>
         

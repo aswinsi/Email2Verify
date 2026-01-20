@@ -294,10 +294,20 @@ function startJobProcessor() {
           const lines = csvContent.split('\n').filter(line => line.trim());
           const emails = lines.slice(1).filter(line => line.includes('@')); // Skip header
 
+          // Enforce tier-based bulk limits
+          let maxEmails = 10;
+          const user = jobData.userId ? await storage.getUser(jobData.userId) : null;
+          if (user) {
+            if (user.tier === 'starter') maxEmails = 100;
+            else if (user.tier === 'pro') maxEmails = 1000;
+            else if (user.tier === 'ultra') maxEmails = 10000;
+          }
+          
+          const processEmails = emails.slice(0, maxEmails);
           const results: any[] = [];
 
           // Process each email
-          for (let i = 0; i < emails.length; i++) {
+          for (let i = 0; i < processEmails.length; i++) {
             const email = emails[i].trim();
             if (!email) continue;
 
@@ -576,13 +586,18 @@ export async function registerRoutes(
       const csvContent = Buffer.from(csvBase64, 'base64').toString('utf-8');
       const emailCount = csvContent.split('\n').filter(line => line.trim().includes('@')).length;
 
-      if (user.tier === 'free' && emailCount > 10) {
+      let maxEmails = 10;
+      if (user.tier === 'starter') maxEmails = 100;
+      else if (user.tier === 'pro') maxEmails = 1000;
+      else if (user.tier === 'ultra') maxEmails = 10000;
+
+      if (emailCount > maxEmails) {
         return res.status(403).json({ 
-          message: "Free tier is limited to 10 emails per bulk job. Please upgrade for more." 
+          message: `${user.tier.charAt(0).toUpperCase() + user.tier.slice(1)} tier is limited to ${maxEmails} emails per bulk job. Please upgrade for more.` 
         });
       }
 
-      if (user.credits < emailCount) {
+      if (user.credits !== null && user.credits < emailCount && user.tier === 'free') {
         return res.status(402).json({ message: "Insufficient credits for this bulk job" });
       }
 
