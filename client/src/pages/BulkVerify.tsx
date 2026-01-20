@@ -3,19 +3,39 @@ import { useBulkVerify } from "@/hooks/use-verify";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { UploadCloud, FileText, Loader2, Table as TableIcon } from "lucide-react";
+import { UploadCloud, FileText, Loader2, Table as TableIcon, CheckCircle2, XCircle, Download } from "lucide-react";
 import { useDropzone } from "react-dropzone";
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Progress } from "@/components/ui/progress";
+import { useQuery } from "@tanstack/react-query";
 
 export default function BulkVerify() {
-  const { mutate: uploadCsv, isPending } = useBulkVerify();
+  const { mutate: uploadCsv, isPending, data: jobResponse } = useBulkVerify();
   const { user } = useAuth();
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [quickPasteEmails, setQuickPasteEmails] = useState<string[]>(Array(10).fill(""));
+  const [activeJobId, setActiveJobId] = useState<number | null>(null);
+
+  // Poll for job status if we have an active job
+  const { data: jobStatus } = useQuery({
+    queryKey: ['/api/verify/bulk', activeJobId],
+    enabled: !!activeJobId,
+    refetchInterval: (query) => {
+      const data = query.state.data as any;
+      if (data?.status === 'completed' || data?.status === 'failed') return false;
+      return 2000;
+    }
+  });
+
+  useEffect(() => {
+    if ((jobResponse as any)?.jobId) {
+      setActiveJobId((jobResponse as any).jobId);
+    }
+  }, [jobResponse]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
@@ -50,17 +70,14 @@ export default function BulkVerify() {
   };
 
   const handleQuickPaste = (index: number, value: string) => {
-      // Check if this is a multi-line paste
-    const lines = value.split('\n').map
+    const lines = value.split('\n');
     if (lines.length > 1) {
-      // Multi-line paste - distribute across rows
       const newEmails = [...quickPasteEmails];
       for (let i = 0; i < lines.length && (index + i) < 10; i++) {
         newEmails[index + i] = lines[i];
       }
       setQuickPasteEmails(newEmails);
     } else {
-      // Single value - just update this field
       const newEmails = [...quickPasteEmails];
       newEmails[index] = value;
       setQuickPasteEmails(newEmails);
@@ -92,6 +109,49 @@ export default function BulkVerify() {
         <div className="max-w-2xl mx-auto">
           <h1 className="text-3xl font-display font-bold mb-2">Bulk Verification</h1>
           <p className="text-muted-foreground mb-8">Choose a method to verify multiple email addresses at once.</p>
+
+          {activeJobId && jobStatus && (
+            <Card className="mb-8 border-primary/20 bg-primary/5">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center justify-between">
+                  <span>Job Progress</span>
+                  <span className="text-sm font-normal text-muted-foreground uppercase tracking-wider">
+                    {(jobStatus as any).status}
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex justify-between text-sm mb-1">
+                    <span>{(jobStatus as any).processedEmails} of {(jobStatus as any).totalEmails} verified</span>
+                    <span>{Math.round(((jobStatus as any).processedEmails / (jobStatus as any).totalEmails) * 100)}%</span>
+                  </div>
+                  <Progress value={((jobStatus as any).processedEmails / (jobStatus as any).totalEmails) * 100} className="h-2" />
+                  
+                  {(jobStatus as any).status === 'completed' && (
+                    <div className="flex items-center justify-between pt-2">
+                      <div className="flex items-center text-green-600 text-sm font-medium">
+                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                        Verification complete
+                      </div>
+                      <Button asChild size="sm" variant="default" className="gap-2">
+                        <a href={(jobStatus as any).resultUrl || "#"} download={`results_${activeJobId}.csv`}>
+                          <Download className="h-4 w-4" /> Download Results
+                        </a>
+                      </Button>
+                    </div>
+                  )}
+
+                  {(jobStatus as any).status === 'failed' && (
+                    <div className="flex items-center text-destructive text-sm font-medium pt-2">
+                      <XCircle className="h-4 w-4 mr-2" />
+                      Job failed. Please try again or contact support.
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           <Tabs defaultValue="upload" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8">

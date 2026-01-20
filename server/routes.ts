@@ -498,6 +498,18 @@ export async function registerRoutes(
   });
 
   // Verify Bulk
+  app.get(`${api.verify.bulk.path}/:id`, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const job = await storage.getBulkJob(id);
+      if (!job) return res.status(404).json({ message: "Job not found" });
+      res.json(job);
+    } catch (err) {
+      console.error("Get bulk job error:", err);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   app.post(api.verify.bulk.path, async (req, res) => {
     try {
       const { csvBase64 } = api.verify.bulk.input.parse(req.body);
