@@ -504,6 +504,7 @@ export async function registerRoutes(
           domain: !!result.domain,
           mx: !!result.mx,
           smtp: !!result.smtp,
+          mailboxExists: result.mailboxExists,
         },
         score: 0,
       } as any);

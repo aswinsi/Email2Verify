@@ -3,7 +3,7 @@ import { useSingleVerify } from "@/hooks/use-verify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, CheckCircle2, XCircle, AlertTriangle, Shield, Mail } from "lucide-react";
+import { Loader2, MailCheck, CheckCircle2, XCircle, AlertTriangle, Shield, Mail } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -38,11 +38,11 @@ export function EmailChecker() {
       <Card className="glass-card overflow-hidden">
         <CardHeader className="bg-primary/5 border-b border-primary/10">
           <CardTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5 text-primary" />
+            <MailCheck className="h-5 w-5 text-primary" />
             Verify Email Address
           </CardTitle>
           <CardDescription>
-            Check if an email is deliverable, real, and safe to send.
+            Check if an email ID is deliverable and safe to send.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-6">
@@ -51,7 +51,7 @@ export function EmailChecker() {
               <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
               <Input
                 type="email"
-                placeholder="enter.email@example.com"
+                placeholder="email@example.com"
                 className="pl-10 h-11 text-base"
                 value={email}
                 onChange={(e) => {

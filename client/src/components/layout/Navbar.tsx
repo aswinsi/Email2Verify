@@ -29,12 +29,19 @@ export function Navbar() {
     <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-primary hover:opacity-90 transition-opacity">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <MailSearch className="h-5 w-5" />
-            </div>
-            Email2Verify
-          </Link>
+          <Link
+              to="/"
+              className="flex items-center gap-2 font-display text-xl font-bold hover:opacity-90 transition-opacity"
+            >
+              <img
+                src="/logo.png"
+                alt="Email2Verify"
+                className="h-8 w-8"
+              />
+              <span className="text-blue-500">
+                Email<span className="text-lime-600">2Verify</span>
+              </span>
+            </Link>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
@@ -62,7 +69,7 @@ export function Navbar() {
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20">
                       <Avatar className="h-9 w-9 border border-border">
-                        <AvatarImage src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.email}`} />
+                        <AvatarImage src={`https://api.dicebear.com/9.x/croodles/svg?seed=${user.email}`} />
                         <AvatarFallback>{user.email[0].toUpperCase()}</AvatarFallback>
                       </Avatar>
                     </Button>

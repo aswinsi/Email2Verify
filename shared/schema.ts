@@ -8,7 +8,7 @@ export const users = pgTable("users", {
   firebaseUid: text("firebase_uid").unique().notNull(),
   apiKey: text("api_key").unique(),
   credits: integer("credits").default(100).notNull(),
-  tier: text("tier").default("free").notNull(), // free, starter, pro, ultimate
+  tier: text("tier").default("free").notNull(), // free, starter, pro, ultra
   dodoCustomerId: text("dodo_customer_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
