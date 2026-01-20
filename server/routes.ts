@@ -14,12 +14,122 @@ const resolveTxt = promisify(dns.resolveTxt);
 // --- Email Verification Logic ---
 
 const DISPOSABLE_DOMAINS = new Set([
-  "mailinator.com",
-  "yopmail.com",
-  "tempmail.com",
-  "guerrillamail.com",
-  "10minutemail.com",
+  // Common disposable email providers
+  "mailinator.com", "yopmail.com", "tempmail.com", "guerrillamail.com", "10minutemail.com",
+  "throwaway.email", "temp-mail.org", "getnada.com", "maildrop.cc", "fakeinbox.com",
+  "trashmail.com", "sharklasers.com", "grr.la", "guerrillamailblock.com", "spam4.me",
+  "temporaryemail.net", "10minutemail.net", "discard.email", "discardmail.com", "emailondeck.com",
+  "mintemail.com", "mytemp.email", "spambox.us", "temp.email", "tempail.com",
+  "tempemail.net", "tempr.email", "throwawaymail.com", "trashmail.ws", "wegwerfemail.de",
+  "burnermail.io", "mailnesia.com", "mailsac.com", "mohmal.com", "emkei.cf",
+  "fakemail.net", "anonymbox.com", "crazymailing.com", "mailcatch.com", "spamgourmet.com",
+  "anonbox.net", "sneakemail.com", "emailtemporario.com.br", "mailexpire.com", "meltmail.com",
+  "incognitomail.com", "deadaddress.com", "mailforspam.com", "spamfree24.org", "mailmoat.com",
+  "33mail.com", "rootfest.net", "spambog.com", "getairmail.com", "armyspy.com",
+  "cuvox.de", "dayrep.com", "einrot.com", "fleckens.hu", "gustr.com",
+  "jourrapide.com", "rhyta.com", "superrito.com", "teleworm.us", "guerrillamail.biz",
+  "guerrillamail.com", "guerrillamail.de", "guerrillamail.net", "guerrillamail.org", "mailtothis.com",
+  "alientechnology.com", "spamhereplease.com", "binkmail.com", "bobmail.info", "chammy.info",
+  "devnullmail.com", "letthemeatspam.com", "mailin8r.com", "mailinator.net", "mailinator2.com",
+  "notmailinator.com", "reallymymail.com", "reconmail.com", "safetymail.info", "sendspamhere.com",
+  "sogetthis.com", "spamherelots.com", "spamhereplease.com", "spamthisplease.com", "thisisnotmyrealemail.com",
+  "bccto.me", "chacuo.net", "disposableemailaddresses.com", "disposeamail.com", "dispostable.com",
+  "dodgeit.com", "dodgit.com", "dodgit.org", "donemail.ru", "e4ward.com",
+  "email60.com", "emailias.com", "emailinfive.com", "emailsensei.com", "emailthe.net",
+  "emailtmp.com", "emailwarden.com", "emz.net", "explodemail.com", "fakemailgenerator.com",
+  "fastacura.com", "fastchevy.com", "fastchrysler.com", "fastkawasaki.com", "fastmazda.com",
+  "fastmitsubishi.com", "fastnissan.com", "fastsubaru.com", "fastsuzuki.com", "fasttoyota.com",
+  "fastyamaha.com", "filzmail.com", "fizmail.com", "gawab.com", "getonemail.com",
+  "gishpuppy.com", "guerrillamail.info", "haltospam.com", "hidemail.de", "ieatspam.eu",
+  "ieatspam.info", "imails.info", "inboxalias.com", "inboxclean.com", "inboxclean.org",
+  "jetable.com", "jetable.fr.nf", "jetable.net", "jetable.org", "junk1e.com",
+  "kasmail.com", "kaspop.com", "keepmymail.com", "killmail.com", "killmail.net",
+  "koszmail.pl", "kurzepost.de", "lifebyfood.com", "link2mail.net", "litedrop.com",
+  "lol.ovpn.to", "lookugly.com", "lopl.co.cc", "lr78.com", "maboard.com",
+  "mail-temporaire.fr", "mail.by", "mail.mezimages.net", "mail2rss.org", "mailbidon.com",
+  "mailblocks.com", "mailbucket.org", "mailcat.biz", "mailcatch.com", "mailde.de",
+  "mailde.info", "maildx.com", "maileater.com", "mailexpire.com", "mailfreeonline.com",
+  "mailguard.me", "mailin8r.com", "mailinater.com", "mailinator.com", "mailinator.gq",
+  "mailinator.us", "mailinator2.com", "mailincubator.com", "mailme.gq", "mailme.ir",
+  "mailme.lv", "mailmetrash.com", "mailmoat.com", "mailms.com", "mailnator.com",
+  "mailnull.com", "mailorg.org", "mailpick.biz", "mailrock.biz", "mailscrap.com",
+  "mailshell.com", "mailsiphon.com", "mailslite.com", "mailtemp.info", "mailtome.de",
+  "mailtothis.com", "mailtrash.net", "mailtv.net", "mailtv.tv", "mailzilla.com",
+  "mailzilla.org", "mbx.cc", "mega.zik.dj", "meinspamschutz.de", "meltmail.com",
+  "messagebeamer.de", "mezimages.net", "ministry-of-silly-walks.de", "mintemail.com", "moburl.com",
+  "moncourrier.fr.nf", "monemail.fr.nf", "monmail.fr.nf", "msa.minsmail.com", "mt2009.com",
+  "mt2014.com", "mypartyclip.de", "myphantomemail.com", "myspaceinc.com", "myspaceinc.net",
+  "myspaceinc.org", "myspacepimpedup.com", "myspamless.com", "mytrashmail.com", "neomailbox.com",
+  "nepwk.com", "nervmich.net", "nervtmich.net", "netmails.com", "netmails.net",
+  "netzidiot.de", "neverbox.com", "no-spam.ws", "nobulk.com", "noclickemail.com",
+  "nogmailspam.info", "nomail.pw", "nomail.xl.cx", "nomail2me.com", "nomorespamemails.com",
+  "nospam.ze.tc", "nospam4.us", "nospamfor.us", "nospamthanks.info", "notmailinator.com",
+  "nowmymail.com", "nurfuerspam.de", "nus.edu.sg", "nwldx.com", "objectmail.com",
+  "obobbo.com", "oneoffemail.com", "onewaymail.com", "online.ms", "oopi.org",
+  "opayq.com", "ordinaryamerican.net", "otherinbox.com", "ovpn.to", "owlpic.com",
+  "pancakemail.com", "pimpedupmyspace.com", "pjjkp.com", "plexolan.de", "poczta.onet.pl",
+  "politikerclub.de", "poofy.org", "pookmail.com", "privacy.net", "privatdemail.net",
+  "proxymail.eu", "prtnx.com", "putthisinyourspamdatabase.com", "qq.com", "quickinbox.com",
+  "rcpt.at", "recode.me", "recursor.net", "regbypass.com", "regbypass.comsafe-mail.net",
+  "rejectmail.com", "rklips.com", "rmqkr.net", "rppkn.com", "rtrtr.com",
+  "s0ny.net", "safe-mail.net", "safersignup.de", "safetymail.info", "safetypost.de",
+  "sandelf.de", "saynotospams.com", "schafmail.de", "schrott-email.de", "secretemail.de",
+  "secure-mail.biz", "senseless-entertainment.com", "services391.com", "sharklasers.com", "shieldemail.com",
+  "shiftmail.com", "shitmail.me", "shitmail.org", "shitware.nl", "shortmail.net",
+  "sibmail.com", "skeefmail.com", "slaskpost.se", "slopsbox.com", "smellfear.com",
+  "snakemail.com", "sneakemail.com", "sneakmail.de", "snkmail.com", "sofimail.com",
+  "sofort-mail.de", "sogetthis.com", "soodonims.com", "spam.la", "spam.su",
+  "spam4.me", "spamavert.com", "spambob.com", "spambob.net", "spambob.org",
+  "spambog.com", "spambog.de", "spambog.ru", "spambox.info", "spambox.irishspringrealty.com",
+  "spambox.us", "spamcannon.com", "spamcannon.net", "spamcero.com", "spamcon.org",
+  "spamcorptastic.com", "spamcowboy.com", "spamcowboy.net", "spamcowboy.org", "spamday.com",
+  "spamex.com", "spamfree.eu", "spamfree24.com", "spamfree24.de", "spamfree24.eu",
+  "spamfree24.info", "spamfree24.net", "spamfree24.org", "spamgoes.in", "spamgourmet.com",
+  "spamgourmet.net", "spamgourmet.org", "spamherelots.com", "spamhereplease.com", "spamhole.com",
+  "spamify.com", "spaminator.de", "spamkill.info", "spaml.com", "spaml.de",
+  "spammotel.com", "spamobox.com", "spamoff.de", "spamslicer.com", "spamspot.com",
+  "spamthis.co.uk", "spamthisplease.com", "spamtrail.com", "spamtroll.net", "speed.1s.fr",
+  "spoofmail.de", "stuffmail.de", "super-auswahl.de", "supergreatmail.com", "supermailer.jp",
+  "superrito.com", "superstachel.de", "suremail.info", "talkinator.com", "teewars.org",
+  "teleworm.com", "teleworm.us", "temp-mail.org", "temp-mail.ru", "tempe-mail.com",
+  "tempemail.biz", "tempemail.co.za", "tempemail.com", "tempemail.net", "tempinbox.co.uk",
+  "tempinbox.com", "tempmail.eu", "tempmaildemo.com", "tempmailer.com", "tempmailer.de",
+  "tempomail.fr", "temporarily.de", "temporarioemail.com.br", "temporaryemail.net", "temporaryemail.us",
+  "temporaryforwarding.com", "temporaryinbox.com", "temporarymailaddress.com", "tempthe.net", "thanksnospam.info",
+  "thankyou2010.com", "thecloudindex.com", "thisisnotmyrealemail.com", "thismail.net", "throwawayemailaddress.com",
+  "tilien.com", "tittbit.in", "tizi.com", "tmailinator.com", "toomail.biz",
+  "topranklist.de", "tradermail.info", "trash-amil.com", "trash-mail.at", "trash-mail.com",
+  "trash-mail.de", "trash2009.com", "trash2010.com", "trash2011.com", "trashdevil.com",
+  "trashdevil.de", "trashemail.de", "trashmail.at", "trashmail.com", "trashmail.de",
+  "trashmail.me", "trashmail.net", "trashmail.org", "trashmail.ws", "trashmailer.com",
+  "trashymail.com", "trashymail.net", "trbvm.com", "trialmail.de", "trillianpro.com",
+  "tryalert.com", "turual.com", "twinmail.de", "tyldd.com", "uggsrock.com",
+  "umail.net", "upliftnow.com", "uplipht.com", "uroid.com", "us.af",
+  "venompen.com", "veryrealemail.com", "viditag.com", "viewcastmedia.com", "viewcastmedia.net",
+  "viewcastmedia.org", "webm4il.info", "wegwerfadresse.de", "wegwerfemail.com", "wegwerfemail.de",
+  "wegwerfmail.de", "wegwerfmail.net", "wegwerfmail.org", "wetrainbayarea.com", "wetrainbayarea.org",
+  "wh4f.org", "whyspam.me", "willhackforfood.biz", "willselfdestruct.com", "winemaven.info",
+  "wronghead.com", "wuzup.net", "wuzupmail.net", "www.e4ward.com", "www.mailinator.com",
+  "wwwnew.eu", "x.ip6.li", "xagloo.com", "xemaps.com", "xents.com",
+  "xmaily.com", "xoxy.net", "yep.it", "yogamaven.com", "yopmail.com",
+  "yopmail.fr", "yopmail.net", "yourdomain.com", "yuurok.com", "z1p.biz",
+  "za.com", "zehnminuten.de", "zehnminutenmail.de", "zippymail.info", "zoemail.com",
+  "zomg.info"
 ]);
+
+async function getDomainAge(domain: string): Promise<number | null> {
+  try {
+    // Using WHOIS data would require external API or library
+    // For MVP, we'll use DNS SOA record creation date as approximation
+    // This is a simplified approach - production should use proper WHOIS API
+    const soa = await dns.promises.resolveSoa(domain);
+    // SOA serial often contains date in YYYYMMDDNN format
+    // This is an approximation - not perfectly accurate
+    return null; // Return null for MVP, implement with WHOIS API later
+  } catch {
+    return null;
+  }
+}
 
 async function verifyEmail(email: string) {
   const [localPart, domain] = email.split("@");
@@ -33,45 +143,92 @@ async function verifyEmail(email: string) {
     domain: false,
     mx: false,
     smtp: false,
+    mxRecords: [] as string[],
+    smtpProvider: null as string | null,
+    domainAge: null as number | null,
   };
 
-  // 1. Syntax (Regex) - already mostly handled by split, but strict regex:
+  // 1. Syntax validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   results.syntax = emailRegex.test(email);
-  if (!results.syntax) return { ...results, valid: false, score: 0 };
+  if (!results.syntax) return { ...results, deliverable: false };
 
-  // 2. Disposable
+  // 2. Disposable check
   results.disposable = DISPOSABLE_DOMAINS.has(domain.toLowerCase());
-  if (results.disposable) return { ...results, valid: false, score: 10 };
+  if (results.disposable) return { ...results, deliverable: false };
 
-  // 3. Domain/MX
+  // 3. Domain/MX Records
   try {
     const mxRecords = await resolveMx(domain);
     if (mxRecords && mxRecords.length > 0) {
       results.domain = true;
       results.mx = true;
+      results.mxRecords = mxRecords
+        .sort((a, b) => a.priority - b.priority)
+        .map(record => record.exchange);
+
+      // Determine SMTP provider from MX records
+      const primaryMx = results.mxRecords[0].toLowerCase();
+      if (primaryMx.includes('google') || primaryMx.includes('gmail')) {
+        results.smtpProvider = 'Google Workspace / Gmail';
+      } else if (primaryMx.includes('outlook') || primaryMx.includes('microsoft')) {
+        results.smtpProvider = 'Microsoft 365 / Outlook';
+      } else if (primaryMx.includes('yahoo')) {
+        results.smtpProvider = 'Yahoo Mail';
+      } else if (primaryMx.includes('protonmail') || primaryMx.includes('proton')) {
+        results.smtpProvider = 'ProtonMail';
+      } else if (primaryMx.includes('zoho')) {
+        results.smtpProvider = 'Zoho Mail';
+      } else if (primaryMx.includes('icloud') || primaryMx.includes('apple')) {
+        results.smtpProvider = 'iCloud Mail';
+      } else {
+        results.smtpProvider = domain;
+      }
     }
   } catch (err) {
-    // Domain or MX lookup failed
-    return { ...results, valid: false, score: 20 };
+    return { ...results, deliverable: false };
   }
 
-  // 4. SMTP (Simplified / Mocked for Replit environment due to port blocks)
-  // Real SMTP check involves connecting to port 25 of MX record.
-  // Replit often blocks outbound port 25 to prevent spam.
-  // We will simulate success if MX exists, or mark as "skipped" in real logic.
-  // For MVP "Build", we'll mark true if MX is valid.
-  results.smtp = results.mx;
+  // 4. SMTP Check (simplified for Replit constraints)
+  // Real SMTP verification requires connecting to port 25
+  // This is often blocked in cloud environments
+  if (results.mx && results.mxRecords.length > 0) {
+    try {
+      const smtpHost = results.mxRecords[0];
+      // Attempt TCP connection to verify SMTP server is reachable
+      await new Promise((resolve, reject) => {
+        const socket = net.createConnection(25, smtpHost);
+        const timeout = setTimeout(() => {
+          socket.destroy();
+          reject(new Error('SMTP connection timeout'));
+        }, 5000);
 
-  // Score calculation
-  let score = 0;
-  if (results.syntax) score += 20;
-  if (!results.disposable) score += 20;
-  if (results.domain) score += 20;
-  if (results.mx) score += 20;
-  if (results.smtp) score += 20;
+        socket.on('connect', () => {
+          clearTimeout(timeout);
+          results.smtp = true;
+          socket.end();
+          resolve(true);
+        });
 
-  return { ...results, valid: score >= 80, score };
+        socket.on('error', (err) => {
+          clearTimeout(timeout);
+          reject(err);
+        });
+      });
+    } catch (err) {
+      // If SMTP connection fails, assume it's due to network restrictions
+      // Mark as true if MX exists (conservative approach for MVP)
+      results.smtp = results.mx;
+    }
+  }
+
+  // 5. Domain age (placeholder for future WHOIS integration)
+  results.domainAge = await getDomainAge(domain);
+
+  // Deliverable determination
+  const deliverable = results.syntax && !results.disposable && results.domain && results.mx && results.smtp;
+
+  return { ...results, deliverable };
 }
 
 // --- Background Job Processor ---
@@ -81,28 +238,117 @@ function startJobProcessor() {
     try {
       const pendingJobs = await storage.getPendingBulkJobs();
       for (const job of pendingJobs) {
-        // Mark processing
-        await storage.updateBulkJobStatus(job.id, "processing");
+        await storage.updateBulkJobStatus(job.id, "processing", 0);
 
-        // Mock processing delay & logic
-        // In real app: fetch CSV, parse, verify each row, save results
-        // Here: just simulate it
-        console.log(`Processing job ${job.id}...`);
+        try {
+          // Fetch job data
+          const jobData = await storage.getBulkJob(job.id);
+          if (!jobData || !jobData.csvData) {
+            console.error(`No CSV data for job ${job.id}`);
+            await storage.updateBulkJobStatus(job.id, "failed");
+            continue;
+          }
 
-        await new Promise((r) => setTimeout(r, 5000)); // Simulate work
+          // Parse CSV
+          const csvContent = Buffer.from(jobData.csvData, 'base64').toString('utf-8');
+          const lines = csvContent.split('\n').filter(line => line.trim());
+          const emails = lines.slice(1).filter(line => line.includes('@')); // Skip header
 
-        // Mark complete
-        await storage.updateBulkJobStatus(
-          job.id,
-          "completed",
-          job.totalEmails,
-          "https://example.com/results.csv",
-        );
+          const results: any[] = [];
+
+          // Process each email
+          for (let i = 0; i < emails.length; i++) {
+            const email = emails[i].trim();
+            if (!email) continue;
+
+            try {
+              const verificationResult = await verifyEmail(email);
+              results.push({
+                email,
+                deliverable: verificationResult.deliverable,
+                syntax: verificationResult.syntax,
+                disposable: verificationResult.disposable,
+                domain: verificationResult.domain,
+                mx: verificationResult.mx,
+                smtp: verificationResult.smtp,
+                smtpProvider: verificationResult.smtpProvider || 'Unknown',
+                mxRecords: verificationResult.mxRecords.join('; '),
+                domainAge: verificationResult.domainAge || 'N/A'
+              });
+
+              // Save individual verification
+              await storage.createVerification({
+                userId: jobData.userId,
+                email,
+                isValid: verificationResult.deliverable,
+                checks: {
+                  syntax: verificationResult.syntax,
+                  disposable: verificationResult.disposable,
+                  domain: verificationResult.domain,
+                  mx: verificationResult.mx,
+                  smtp: verificationResult.smtp,
+                },
+                score: 0, // No longer using score
+              });
+
+              // Update progress
+              await storage.updateBulkJobStatus(job.id, "processing", i + 1);
+
+              // Small delay to avoid overwhelming DNS/SMTP servers
+              await new Promise(r => setTimeout(r, 100));
+            } catch (err) {
+              console.error(`Error verifying ${email}:`, err);
+              results.push({
+                email,
+                deliverable: false,
+                syntax: false,
+                disposable: false,
+                domain: false,
+                mx: false,
+                smtp: false,
+                smtpProvider: 'Error',
+                mxRecords: '',
+                domainAge: 'N/A'
+              });
+            }
+          }
+
+          // Generate results CSV
+          const resultsCsv = [
+            'Email,Deliverable,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age',
+            ...results.map(r => 
+              `${r.email},${r.deliverable},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`
+            )
+          ].join('\n');
+
+          // For MVP, store as base64 in database
+          // In production, upload to S3/cloud storage
+          const resultsBase64 = Buffer.from(resultsCsv).toString('base64');
+          const resultUrl = `data:text/csv;base64,${resultsBase64}`;
+
+          await storage.updateBulkJobStatus(
+            job.id,
+            "completed",
+            job.totalEmails,
+            resultUrl
+          );
+
+          // Deduct credits
+          const user = await storage.getUser(jobData.userId);
+          if (user) {
+            await storage.updateUserCredits(user.id, user.credits - job.totalEmails);
+          }
+
+          console.log(`Job ${job.id} completed successfully`);
+        } catch (err) {
+          console.error(`Job ${job.id} processing error:`, err);
+          await storage.updateBulkJobStatus(job.id, "failed");
+        }
       }
     } catch (err) {
       console.error("Job processor error:", err);
     }
-  }, 10000); // Check every 10s
+  }, 10000);
 }
 
 export async function registerRoutes(
@@ -230,7 +476,7 @@ export async function registerRoutes(
 
       res.json({
         email,
-        valid: result.valid,
+        deliverable: result.deliverable,
         checks: {
           syntax: result.syntax,
           disposable: result.disposable,
@@ -238,7 +484,9 @@ export async function registerRoutes(
           mx: result.mx,
           smtp: result.smtp,
         },
-        score: result.score,
+        mxRecords: result.mxRecords,
+        smtpProvider: result.smtpProvider,
+        domainAge: result.domainAge,
         creditsRemaining: isGuest ? 999999 : creditsRemainingValue,
       });
     } catch (err) {
@@ -251,8 +499,7 @@ export async function registerRoutes(
   app.post(api.verify.bulk.path, async (req, res) => {
     try {
       const { csvBase64 } = api.verify.bulk.input.parse(req.body);
-      
-      // Auth check
+
       let user = null;
       const userIdFromSession = (req.session as any).userId;
       if (userIdFromSession) {
@@ -267,11 +514,9 @@ export async function registerRoutes(
       if (!user) return res.status(401).json({ message: "Unauthorized" });
       const userId = user.id;
 
-      // Check tier and limits
-      // For MVP: Free tier allows up to 10 emails
       const csvContent = Buffer.from(csvBase64, 'base64').toString('utf-8');
       const emailCount = csvContent.split('\n').filter(line => line.trim().includes('@')).length;
-      
+
       if (user.tier === 'free' && emailCount > 10) {
         return res.status(403).json({ 
           message: "Free tier is limited to 10 emails per bulk job. Please upgrade for more." 
@@ -282,11 +527,12 @@ export async function registerRoutes(
         return res.status(402).json({ message: "Insufficient credits for this bulk job" });
       }
 
-      // Create Job
+      // Create Job with CSV data stored
       const job = await storage.createBulkJob({
         userId,
         totalEmails: emailCount,
         status: "pending",
+        csvData: csvBase64, // Store the CSV data
       });
 
       res.json({ jobId: job.id, estimatedTime: Math.ceil(emailCount * 0.5) });

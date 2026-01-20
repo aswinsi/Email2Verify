@@ -1,7 +1,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { EmailChecker } from "@/components/verification/EmailChecker";
 import { Button } from "@/components/ui/button";
-import { Check, ArrowRight, UploadCloud, ShieldCheck, Zap } from "lucide-react";
+import { Check, ArrowRight, LucideMailSearch, UploadCloud, ShieldCheck, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 
@@ -129,10 +129,10 @@ export default function Landing() {
         <div className="container mx-auto px-4 flex flex-col md:flex-row justify-between items-center">
           <div className="mb-4 md:mb-0">
             <div className="flex items-center gap-2 font-display font-bold text-lg mb-2">
-              <ShieldCheck className="h-5 w-5 text-primary" />
+              <LucideMailSearch className="h-5 w-5 text-primary" />
               Email2Verify
             </div>
-            <p className="text-sm text-muted-foreground">© 2024 Email2Verify. All rights reserved.</p>
+            <p className="text-sm text-muted-foreground">© 2026 Email2Verify. All rights reserved.</p>
           </div>
           <div className="flex gap-6">
             <a href="#" className="text-sm text-muted-foreground hover:text-foreground">Terms</a>

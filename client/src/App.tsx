@@ -5,15 +5,21 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
+import React from "react";
 
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
 import BulkVerify from "@/pages/BulkVerify";
 import Pricing from "@/pages/Pricing";
 import NotFound from "@/pages/not-found";
+import BeatPianoSequencer from "@/pages/lalatono";
 
 // Protected Route Wrapper
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+function ProtectedRoute({
+  component: Component,
+}: {
+  component: React.ComponentType;
+}) {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -39,13 +45,16 @@ function Router() {
       <Route path="/verify">
         <Redirect to="/" /> {/* Verification is on Landing page for MVP */}
       </Route>
-      
+
       {/* Protected Routes */}
       <Route path="/dashboard">
         <ProtectedRoute component={Dashboard} />
       </Route>
       <Route path="/bulk">
         <ProtectedRoute component={BulkVerify} />
+      </Route>
+      <Route path="/lalatono">
+        <ProtectedRoute component={BeatPianoSequencer} />
       </Route>
 
       <Route component={NotFound} />

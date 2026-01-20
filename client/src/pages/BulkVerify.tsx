@@ -50,14 +50,17 @@ export default function BulkVerify() {
   };
 
   const handleQuickPaste = (index: number, value: string) => {
-    const lines = value.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
+      // Check if this is a multi-line paste
+    const lines = value.split('\n').map
     if (lines.length > 1) {
+      // Multi-line paste - distribute across rows
       const newEmails = [...quickPasteEmails];
       for (let i = 0; i < lines.length && (index + i) < 10; i++) {
         newEmails[index + i] = lines[i];
       }
       setQuickPasteEmails(newEmails);
     } else {
+      // Single value - just update this field
       const newEmails = [...quickPasteEmails];
       newEmails[index] = value;
       setQuickPasteEmails(newEmails);
@@ -151,7 +154,7 @@ export default function BulkVerify() {
             <TabsContent value="paste">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Quick Paste Grid (Max 10)</CardTitle>
+                  <CardTitle className="text-lg">Quick Paste Grid </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {quickPasteEmails.map((email, idx) => (

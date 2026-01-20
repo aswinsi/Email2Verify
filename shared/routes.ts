@@ -61,7 +61,7 @@ export const api = {
       responses: {
         200: z.object({
           email: z.string(),
-          valid: z.boolean(),
+          deliverable: z.boolean(), // CHANGED from 'valid'
           checks: z.object({
             syntax: z.boolean(),
             disposable: z.boolean(),
@@ -69,7 +69,9 @@ export const api = {
             mx: z.boolean(),
             smtp: z.boolean(),
           }),
-          score: z.number().min(0).max(100),
+          mxRecords: z.array(z.string()).optional(), // ADDED
+          smtpProvider: z.string().nullable().optional(), // ADDED
+          domainAge: z.number().nullable().optional(), // ADDED
           creditsRemaining: z.number(),
         }),
         400: errorSchemas.validation,

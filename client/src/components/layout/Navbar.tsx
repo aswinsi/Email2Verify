@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger 
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Menu, X, ShieldCheck, LayoutDashboard, Zap, LogOut, User as UserIcon } from "lucide-react";
+import { Loader2, Menu, X, ShieldCheck, LayoutDashboard, Zap, LogOut, User as UserIcon, MailSearch } from "lucide-react";
 import { useState } from "react";
 
 export function Navbar() {
@@ -31,7 +31,7 @@ export function Navbar() {
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold text-primary hover:opacity-90 transition-opacity">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <ShieldCheck className="h-5 w-5" />
+              <MailSearch className="h-5 w-5" />
             </div>
             Email2Verify
           </Link>

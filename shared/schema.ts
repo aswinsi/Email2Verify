@@ -36,6 +36,7 @@ export const bulkJobs = pgTable("bulk_jobs", {
   processed: integer("processed").default(0).notNull(),
   status: text("status").notNull(), // pending, processing, completed, failed
   resultUrl: text("result_url"),
+  csvData: text("csv_data"), // ADD THIS LINE
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

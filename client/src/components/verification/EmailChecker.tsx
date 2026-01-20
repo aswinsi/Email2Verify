@@ -89,20 +89,28 @@ export function EmailChecker() {
             <Card className="shadow-xl border-t-4 border-t-primary">
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row gap-8">
-                  {/* Score Section */}
+                  {/* Deliverable Status Section */}
                   <div className="flex flex-col items-center justify-center p-4 min-w-[160px]">
                     <div className={cn(
-                      "w-24 h-24 rounded-full flex items-center justify-center border-4 text-3xl font-bold mb-2 shadow-sm",
-                      getScoreColor(data.score)
+                      "w-24 h-24 rounded-full flex items-center justify-center border-4 mb-2 shadow-sm",
+                      data.deliverable 
+                        ? "text-green-600 bg-green-50 border-green-200" 
+                        : "text-red-600 bg-red-50 border-red-200"
                     )}>
-                      {data.score}
+                      {data.deliverable ? (
+                        <CheckCircle2 className="h-12 w-12" />
+                      ) : (
+                        <XCircle className="h-12 w-12" />
+                      )}
                     </div>
-                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">Trust Score</span>
+                    <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+                      {data.deliverable ? "YES" : "NO"}
+                    </span>
                     <span className={cn(
                       "mt-1 text-xs font-medium px-2 py-1 rounded-full",
-                      data.valid ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+                      data.deliverable ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
                     )}>
-                      {data.valid ? "DELIVERABLE" : "UNDELIVERABLE"}
+                      {data.deliverable ? "DELIVERABLE" : "UNDELIVERABLE"}
                     </span>
                   </div>
 
@@ -121,6 +129,24 @@ export function EmailChecker() {
                         <AlertTriangle className="h-5 w-5 text-yellow-500" />
                       )}
                     </div>
+
+                    {data.smtpProvider && (
+                      <div className="flex items-center justify-between py-2 border-t border-border/50">
+                        <span className="text-sm font-medium text-muted-foreground">SMTP Provider</span>
+                        <span className="text-sm font-semibold text-foreground">{data.smtpProvider}</span>
+                      </div>
+                    )}
+
+                    {data.mxRecords && data.mxRecords.length > 0 && (
+                      <div className="py-2 border-t border-border/50">
+                        <span className="text-sm font-medium text-muted-foreground block mb-1">MX Records</span>
+                        <div className="text-xs font-mono bg-muted p-2 rounded max-h-20 overflow-y-auto">
+                          {data.mxRecords.map((record: string, idx: number) => (
+                            <div key={idx}>{record}</div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardContent>
