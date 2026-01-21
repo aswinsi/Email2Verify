@@ -1,10 +1,16 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
-import { createServer } from "http";
+import { createServer, IncomingMessage } from "http";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
+
+declare module "http" {
+  interface IncomingMessage {
+    rawBody?: Buffer;
+  }
+}
 
 const PostgresStore = connectPg(session);
 const app = express();

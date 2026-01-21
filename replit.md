@@ -60,8 +60,12 @@ Multi-layer verification approach:
 - Uses `pg` driver with Drizzle ORM
 
 ### Payment Processing
-- **Dodo Payments**: Planned integration for subscription billing
-- Pricing tiers: Free (100/mo), Starter ($19, 25K/mo), Pro ($49, 100K/mo), Ultimate ($199, 1M/mo)
+- **Dodo Payments**: Subscription billing integration (live mode)
+- Pricing tiers: Free (100 credits), Starter ($29/mo, unlimited), Pro ($49/mo, unlimited), Ultra ($99/mo, unlimited)
+- Product IDs: Starter (pdt_0NWmcZBsliFbLflIUgX12), Pro (pdt_0NWmciEo68YL1CoDJso7y), Ultra (pdt_0NWmd1WjJFUPcJ6Hyqfap)
+- Webhook endpoint: POST /dodo/webhook with signature verification
+- Environment variables: `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`
+- User fields: `dodoCustomerId`, `dodoSubscriptionId` for subscription tracking
 
 ### UI Components
 - **shadcn/ui**: Component library built on Radix UI primitives
