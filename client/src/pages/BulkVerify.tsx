@@ -21,11 +21,16 @@ export default function BulkVerify() {
   const [activeJobId, setActiveJobId] = useState<number | null>(null);
 
   // Poll for job status if we have an active job
-  const { data: jobStatus } = useQuery({
+  const { data: jobStatus } = useQuery<{
+    status: string;
+    totalEmails: number;
+    processed: number;
+    resultUrl?: string;
+  }>({
     queryKey: ['/api/verify/bulk', activeJobId],
     enabled: !!activeJobId,
     refetchInterval: (query) => {
-      const data = query.state.data as any;
+      const data = query.state.data;
       if (data?.status === 'completed' || data?.status === 'failed') return false;
       return 2000;
     }
@@ -116,34 +121,32 @@ export default function BulkVerify() {
                 <CardTitle className="text-lg flex items-center justify-between">
                   <span>Job Progress</span>
                   <span className="text-sm font-normal text-muted-foreground uppercase tracking-wider">
-                    {String((jobStatus as any).status)}
+                    {jobStatus.status}
                   </span>
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex justify-between text-sm mb-1">
-                    <span> {Number((jobStatus as any).totalEmails)} Emails</span>
-                    {/* <span>{Math.round((Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100)}%</span>
-                    */}
+                    <span> {jobStatus.totalEmails} Emails</span>
                   </div> 
-                  <Progress value={(Number((jobStatus as any).processedEmails) / Number((jobStatus as any).totalEmails)) * 100} className="h-2" />
+                  <Progress value={(jobStatus.processed / jobStatus.totalEmails) * 100} className="h-2" />
                   
-                  {(jobStatus as any).status === 'completed' && (
+                  {jobStatus.status === 'completed' && (
                     <div className="flex items-center justify-between pt-2">
                       <div className="flex items-center text-green-600 text-sm font-medium">
                         <CheckCircle2 className="h-4 w-4 mr-2" />
                         Verification complete
                       </div>
                       <Button asChild size="sm" variant="default" className="gap-2">
-                        <a href={String((jobStatus as any).resultUrl || "#")} download={`results_${activeJobId}.csv`}>
+                        <a href={jobStatus.resultUrl || "#"} download={`results_${activeJobId}.csv`}>
                           <Download className="h-4 w-4" /> Download Results
                         </a>
                       </Button>
                     </div>
                   )}
 
-                  {(jobStatus as any).status === 'failed' && (
+                  {jobStatus.status === 'failed' && (
                     <div className="flex items-center text-destructive text-sm font-medium pt-2">
                       <XCircle className="h-4 w-4 mr-2" />
                       Job failed. Please try again or contact support.

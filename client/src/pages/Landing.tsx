@@ -10,9 +10,13 @@ import {
   Zap,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Landing() {
+  const { user, login } = useAuth();
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -51,11 +55,14 @@ export default function Landing() {
           >
             <EmailChecker />
             <div className="mt-8 text-center">
-              <Button size="lg" variant="outline" className="gap-2" asChild>
-                <Link href="/bulk">
-                  <UploadCloud className="h-4 w-4" />
-                  Sign in for Free Bulk Verification
-                </Link>
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="gap-2" 
+                onClick={() => !user ? login() : setLocation("/bulk")}
+              >
+                <UploadCloud className="h-4 w-4" />
+                {user ? "Go to Bulk Verification" : "Sign in for Free Bulk Verification"}
               </Button>
             </div>
           </motion.div>

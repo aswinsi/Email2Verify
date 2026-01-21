@@ -71,7 +71,7 @@ export class DatabaseStorage implements IStorage {
       .set({ 
         tier,
         credits: (tier === 'starter' || tier === 'pro' || tier === 'ultra') ? 999999999 : 100 
-      })
+      } as any)
       .where(eq(users.id, id))
       .returning();
     return user;
@@ -85,7 +85,7 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async createVerification(verification: InsertVerification): Promise<Verification> {
+  async createVerification(verification: any): Promise<Verification> {
     const [v] = await db.insert(verifications).values(verification).returning();
     return v;
   }

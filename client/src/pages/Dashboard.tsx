@@ -8,7 +8,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Activity, CreditCard, Key, Copy, Download, Loader2, FileText } from "lucide-react";
+import { Activity, CreditCard, Key, Copy, Download, Loader2, FileText, ShieldCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { Link } from "wouter";
@@ -56,8 +56,8 @@ export default function Dashboard() {
             label="Credits Remaining" 
             value={user.tier === 'free' ? user.credits : "Unlimited"} 
             icon={CreditCard} 
-            trend={user.tier === 'free' && user.credits < 20 ? "Running low" : undefined}
-            trendUp={user.tier !== 'free' || user.credits > 20}
+            trend={user.tier === 'free' && typeof user.credits === 'number' && user.credits < 20 ? "Running low" : undefined}
+            trendUp={user.tier !== 'free' || (typeof user.credits === 'number' && user.credits > 20)}
           />
           <StatCard 
             label="Credits Used" 
@@ -184,7 +184,7 @@ export default function Dashboard() {
               <div className="text-center py-12 text-muted-foreground">
                 <FileText className="h-12 w-12 mx-auto mb-4 opacity-20" />
                 <p>No bulk jobs yet.</p>
-                <Button variant="link" asChild className="mt-2">
+                <Button variant="ghost" asChild className="mt-2">
                   <Link href="/bulk">Start your first job</Link>
                 </Button>
               </div>

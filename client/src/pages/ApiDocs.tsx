@@ -2,6 +2,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Code, Terminal, Globe, Shield } from "lucide-react";
 
 export default function ApiDocs() {
   return (
@@ -9,50 +11,86 @@ export default function ApiDocs() {
       <Navbar />
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto">
-          <h1 className="text-4xl font-display font-bold mb-4">API Documentation</h1>
-          <p className="text-xl text-muted-foreground mb-12">
-            Integrate Email2Verify into your application with our simple REST API.
-          </p>
+          <div className="flex items-center gap-4 mb-8">
+            <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+              <Terminal className="h-6 w-6" />
+            </div>
+            <div>
+              <h1 className="text-4xl font-display font-bold">API Documentation</h1>
+              <p className="text-muted-foreground">Version 1.0 (Latest)</p>
+            </div>
+          </div>
 
-          <div className="space-y-12">
-            <section>
-              <h2 className="text-2xl font-bold mb-4">Authentication</h2>
-              <p className="text-muted-foreground mb-4">
-                All API requests must include your API key in the <code>x-api-key</code> header. 
-                You can find your API key in the dashboard.
+          <div className="grid gap-12">
+            <section id="introduction">
+              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                <Globe className="h-5 w-5 text-primary" /> Introduction
+              </h2>
+              <p className="text-muted-foreground leading-relaxed">
+                The Email2Verify API allows you to programmatically verify email addresses using our advanced multi-layer verification engine. 
+                Our API is RESTful and uses standard HTTP status codes, JSON responses, and API key authentication.
               </p>
-              <Card className="bg-muted p-4 font-mono text-sm">
-                x-api-key: your_api_key_here
+            </section>
+
+            <section id="authentication">
+              <h2 className="text-2xl font-bold mb-4 flex items-center gap-2">
+                <Shield className="h-5 w-5 text-primary" /> Authentication
+              </h2>
+              <p className="text-muted-foreground mb-4">
+                To authenticate your requests, include your secret API key in the <code>x-api-key</code> request header. 
+                You can generate and manage your API keys from the <a href="/dashboard" className="text-primary hover:underline">Dashboard</a>.
+              </p>
+              <Card className="bg-muted border-none overflow-hidden">
+                <CardContent className="p-4">
+                  <pre className="text-sm font-mono whitespace-pre-wrap break-all">
+                    {`# Example Header\nx-api-key: sk_live_xxxxxxxxxxxxxxxxxxxxxxxx`}
+                  </pre>
+                </CardContent>
               </Card>
             </section>
 
-            <section>
-              <h2 className="text-2xl font-bold mb-4">Endpoints</h2>
+            <section id="endpoints">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <Code className="h-5 w-5 text-primary" /> API Endpoints
+              </h2>
               
-              <div className="space-y-8">
-                {/* Single Verify */}
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20">POST</Badge>
-                      <code className="text-sm font-bold">/api/verify/single</code>
-                    </div>
-                    <CardTitle>Verify Single Email</CardTitle>
-                    <CardDescription>Verify a single email address in real-time.</CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <h4 className="font-semibold mb-2">Request Body</h4>
-                      <Card className="bg-muted p-4 font-mono text-sm">
-                        {`{ "email": "test@example.com" }`}
-                      </Card>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold mb-2">Response</h4>
-                      <ScrollArea className="h-48 rounded border p-4 bg-muted font-mono text-sm">
-                        <pre>
+              <Tabs defaultValue="single" className="w-full">
+                <TabsList className="mb-6">
+                  <TabsTrigger value="single">Single Verification</TabsTrigger>
+                  <TabsTrigger value="bulk">Bulk Jobs (Coming Soon)</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="single" className="space-y-6">
+                  <Card>
+                    <CardHeader>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 border-emerald-500/20">POST</Badge>
+                        <code className="text-sm font-bold">/api/verify/single</code>
+                      </div>
+                      <CardTitle>Real-time Verification</CardTitle>
+                      <CardDescription>Verify any email address instantly with deep SMTP probing.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
+                      <div>
+                        <h4 className="font-semibold mb-2 text-sm uppercase tracking-wider text-muted-foreground">Request Body</h4>
+                        <Card className="bg-muted border-none">
+                          <CardContent className="p-4">
+                            <pre className="text-xs font-mono">
 {`{
-  "email": "test@example.com",
+  "email": "hello@example.com"
+}`}
+                            </pre>
+                          </CardContent>
+                        </Card>
+                      </div>
+                      
+                      <div>
+                        <h4 className="font-semibold mb-2 text-sm uppercase tracking-wider text-muted-foreground">Successful Response</h4>
+                        <Card className="bg-muted border-none">
+                          <CardContent className="p-4">
+                            <pre className="text-xs font-mono overflow-x-auto">
+{`{
+  "email": "hello@example.com",
   "deliverable": true,
   "mailboxExists": true,
   "checks": {
@@ -64,14 +102,34 @@ export default function ApiDocs() {
     "mailboxExists": true
   },
   "smtpProvider": "Google Workspace",
-  "creditsRemaining": 99
+  "creditsRemaining": 4999
 }`}
-                        </pre>
-                      </ScrollArea>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+                            </pre>
+                          </CardContent>
+                        </Card>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="p-3 rounded-lg bg-orange-500/5 border border-orange-500/10">
+                          <p className="font-bold text-orange-600 mb-1">Rate Limit</p>
+                          <p className="text-muted-foreground">Up to 60 req/min for Pro users.</p>
+                        </div>
+                        <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10">
+                          <p className="font-bold text-blue-600 mb-1">Cost</p>
+                          <p className="text-muted-foreground">1 Credit per verification.</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+                
+                <TabsContent value="bulk">
+                  <div className="py-12 text-center border rounded-xl border-dashed">
+                    <p className="text-muted-foreground">Bulk API endpoints are currently under development.</p>
+                    <p className="text-sm text-muted-foreground mt-2">Use the web interface for bulk processing in the meantime.</p>
+                  </div>
+                </TabsContent>
+              </Tabs>
             </section>
           </div>
         </div>

@@ -225,13 +225,15 @@ async function verifyEmail(email: string) {
             }, Math.random() * 1000 + 1000); // Increased delay for Outlook
           } else if (step === 3) {
             results.smtp = true;
-            // Outlook codes: 250 is success, 550 is no such user
+            // Outlook/Hotmail can be tricky. Some return 250 for all RCPT TO if they use catch-alls
+            // or if they want to avoid harvesting. 550 is a definitive no.
             if (code === 250 || code === 251 || response.includes('2.1.5')) {
               results.mailboxExists = true;
             } else if (code === 550 || code === 551 || code === 554 || response.includes('5.1.1')) {
               results.mailboxExists = false;
-            } else if (code === 451 || code === 452) {
-              // Greylisting or temporary block
+            } else if (code >= 400 && code < 500) {
+              // Temporary failure / Greylisting
+              // If we already know MX exists, it's safer to not mark as false
               results.mailboxExists = null;
             }
             send('QUIT');

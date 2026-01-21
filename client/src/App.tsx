@@ -5,7 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
-import React from "react";
+import { Button } from "@/components/ui/button";
+import React, { useEffect } from "react";
 
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
@@ -21,7 +22,13 @@ function ProtectedRoute({
 }: {
   component: React.ComponentType;
 }) {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, login } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && !user) {
+      login();
+    }
+  }, [isLoading, user, login]);
 
   if (isLoading) {
     return (
@@ -32,7 +39,11 @@ function ProtectedRoute({
   }
 
   if (!user) {
-    return <Redirect to="/" />;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Button onClick={() => login()}>Sign in to continue</Button>
+      </div>
+    );
   }
 
   return <Component />;
