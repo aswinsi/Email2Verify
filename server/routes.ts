@@ -664,6 +664,11 @@ export async function registerRoutes(
 
   app.post(api.user.upgrade.path, async (req, res) => {
     try {
+      if (!process.env.DODO_PAYMENTS_API_KEY) {
+        console.error("DODO_PAYMENTS_API_KEY not configured");
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+
       const userId = (req.session as any).userId;
       if (!userId) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -680,7 +685,9 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid tier" });
       }
 
-      const returnUrl = `${req.protocol}://${req.get("host")}/dashboard?payment=success`;
+      const host = req.get("host") || "";
+      const protocol = host.includes("localhost") ? "http" : "https";
+      const returnUrl = `${protocol}://${host}/dashboard?payment=success`;
 
       const session = await dodoClient.checkoutSessions.create({
         product_cart: [
@@ -729,7 +736,14 @@ export async function registerRoutes(
       }
 
       const signedContent = `${webhookId}.${webhookTimestamp}.${rawBody.toString()}`;
-      const secretBytes = Buffer.from(webhookKey.split("_")[1] || webhookKey, "base64");
+      
+      let secretBytes: Buffer;
+      if (webhookKey.startsWith("whsec_")) {
+        secretBytes = Buffer.from(webhookKey.slice(6), "base64");
+      } else {
+        secretBytes = Buffer.from(webhookKey, "base64");
+      }
+      
       const expectedSignature = crypto
         .createHmac("sha256", secretBytes)
         .update(signedContent)
@@ -737,12 +751,14 @@ export async function registerRoutes(
 
       const signatures = signature.split(" ");
       const isValid = signatures.some((sig) => {
-        const [version, hash] = sig.split(",");
+        const parts = sig.split(",");
+        if (parts.length !== 2) return false;
+        const [version, hash] = parts;
         return version === "v1" && hash === expectedSignature;
       });
 
       if (!isValid) {
-        console.error("Invalid webhook signature");
+        console.error("Invalid webhook signature. Expected:", expectedSignature, "Got signatures:", signatures);
         return res.status(401).json({ message: "Invalid signature" });
       }
 
@@ -771,7 +787,12 @@ export async function registerRoutes(
         }
 
         if (user) {
-          await storage.updateUserDodoInfo(user.id, customerId || user.dodoCustomerId || "", subscriptionId);
+          const customerIdToStore = customerId || user.dodoCustomerId || null;
+          if (customerIdToStore) {
+            await storage.updateUserDodoInfo(user.id, customerIdToStore, subscriptionId);
+          } else if (subscriptionId) {
+            await storage.updateUserDodoSubscriptionId(user.id, subscriptionId);
+          }
           await storage.updateUserTier(user.id, tier);
           console.log(`Updated user ${user.id} to tier ${tier} with subscription ${subscriptionId}`);
         } else {

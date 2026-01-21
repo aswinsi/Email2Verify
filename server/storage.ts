@@ -19,6 +19,7 @@ export interface IStorage {
   updateUserTier(id: number, tier: string): Promise<User>;
   updateUserApiKey(id: number, apiKey: string): Promise<User>;
   updateUserDodoInfo(id: number, dodoCustomerId: string, dodoSubscriptionId?: string): Promise<User>;
+  updateUserDodoSubscriptionId(id: number, dodoSubscriptionId: string): Promise<User>;
 
   // Verifications
   createVerification(verification: InsertVerification): Promise<Verification>;
@@ -103,6 +104,14 @@ export class DatabaseStorage implements IStorage {
     if (dodoSubscriptionId) updates.dodoSubscriptionId = dodoSubscriptionId;
     const [user] = await db.update(users)
       .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async updateUserDodoSubscriptionId(id: number, dodoSubscriptionId: string): Promise<User> {
+    const [user] = await db.update(users)
+      .set({ dodoSubscriptionId })
       .where(eq(users.id, id))
       .returning();
     return user;
