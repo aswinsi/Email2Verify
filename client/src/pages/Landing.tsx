@@ -156,7 +156,7 @@ export default function Landing() {
               <h3 className="text-xl font-bold mb-2">Free Starter</h3>
               <div className="text-4xl font-bold mb-4">$0</div>
               <p className="text-muted-foreground mb-6">
-                100 verifications / mo
+                100 verifications
               </p>
               <ul className="space-y-3 text-left mb-8">
                 <li className="flex items-center gap-2 text-sm">
@@ -167,7 +167,7 @@ export default function Landing() {
                   <Check className="h-4 w-4 text-green-500" /> API Access
                 </li>
                 <li className="flex items-center gap-2 text-sm">
-                  <Check className="h-4 w-4 text-green-500" /> Basic Support
+                  <Check className="h-4 w-4 text-green-500" /> Email Support
                 </li>
               </ul>
               <Button variant="outline" className="w-full" asChild>
@@ -178,14 +178,14 @@ export default function Landing() {
               <div className="absolute top-0 right-0 bg-accent text-accent-foreground text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
                 POPULAR
               </div>
-              <h3 className="text-xl font-bold mb-2">Pro</h3>
-              <div className="text-4xl font-bold mb-4">$29</div>
+              <h3 className="text-xl font-bold mb-2">Paid Plans</h3>
+              <div className="text-4xl font-bold mb-4">From $29/mo</div>
               <p className="text-primary-foreground/80 mb-6">
-                10,000 verifications / mo
+                Unlimited verifications
               </p>
               <ul className="space-y-3 text-left mb-8">
                 <li className="flex items-center gap-2 text-sm">
-                  <Check className="h-4 w-4 text-white" /> Bulk CSV Upload
+                  <Check className="h-4 w-4 text-white" /> Unlimited Bulk CSV Upload
                 </li>
                 <li className="flex items-center gap-2 text-sm">
                   <Check className="h-4 w-4 text-white" /> High-Speed API

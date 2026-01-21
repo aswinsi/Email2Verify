@@ -29,7 +29,6 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Verify Now" },
-    { href: "/bulk", label: "Bulk Verification" },
     { href: "/pricing", label: "Pricing" },
     { href: "/docs", label: "API Docs" },
   ];
@@ -131,7 +130,7 @@ export function Navbar() {
                   h-11 px-8
                   flex items-center justify-center gap-2
 
-                  bg-lime-400 text-slate-900
+                  bg-lime-100 text-slate-900
                   border border-primary/80
 
                   shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
