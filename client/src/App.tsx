@@ -8,15 +8,6 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import React, { useEffect } from "react";
 
-import Landing from "@/pages/Landing";
-import Dashboard from "@/pages/Dashboard";
-import BulkVerify from "@/pages/BulkVerify";
-import Pricing from "@/pages/Pricing";
-import ApiDocs from "@/pages/ApiDocs";
-import NotFound from "@/pages/not-found";
-import BeatPianoSequencer from "@/pages/lalatono";
-
-// Protected Route Wrapper
 function ProtectedRoute({
   component: Component,
 }: {
@@ -54,8 +45,6 @@ function Router() {
     <Switch>
       <Route path="/" component={Landing} />
       <Route path="/pricing" component={Pricing} />
-      <Route path="/docs" component={ApiDocs} />
-      <Route path="/verify">
         <Redirect to="/" /> {/* Verification is on Landing page for MVP */}
       </Route>
 

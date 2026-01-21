@@ -1,6 +1,3 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Code, Terminal, Globe, Shield } from "lucide-react";
@@ -131,9 +128,3 @@ export default function ApiDocs() {
                 </TabsContent>
               </Tabs>
             </section>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}

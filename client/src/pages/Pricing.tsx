@@ -1,6 +1,3 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { useUpgradeTier, useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardHeader,
@@ -23,7 +20,8 @@ const plans = [
       "Verify 100 Emails",
       "Bulk Uploads",
       "10 emails per CSV",
-      "High Speed API",
+      "API Access",
+      "Email Support",
     ],
     button: "Current Plan",
     popular: false,
@@ -39,7 +37,7 @@ const plans = [
       "Unlimited Bulk Uploads",
       "100 emails per CSV",
       "High Speed API",
-      "Email Support",
+      "Priority Support",
     ],
     button: "UPGRADE",
     popular: false,
@@ -69,7 +67,7 @@ const plans = [
     features: [
       "Unlimited Emails",
       "Unlimited Bulk Uploads",
-      "10000 emails per CSV)",
+      "10000 emails per CSV",
       "High Speed API",
       "Dedicated Support",
     ],
@@ -155,8 +153,3 @@ export default function Pricing() {
               </CardFooter>
             </Card>
           ))}
-        </div>
-      </div>
-    </div>
-  );
-}

@@ -1,6 +1,3 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { useBulkVerify } from "@/hooks/use-verify";
-import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UploadCloud, FileText, Loader2, Table as TableIcon, CheckCircle2, XCircle, Download } from "lucide-react";
@@ -250,9 +247,3 @@ export default function BulkVerify() {
                 </CardContent>
               </Card>
             </TabsContent>
-          </Tabs>
-        </div>
-      </div>
-    </div>
-  );
-}

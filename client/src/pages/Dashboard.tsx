@@ -1,7 +1,3 @@
-import { Navbar } from "@/components/layout/Navbar";
-import { useAuth, useGenerateApiKey } from "@/hooks/use-auth";
-import { useBulkJobs } from "@/hooks/use-verify";
-import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
@@ -190,8 +186,3 @@ export default function Dashboard() {
               </div>
             )}
           </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
-}
