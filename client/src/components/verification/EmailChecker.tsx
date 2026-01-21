@@ -2,8 +2,22 @@ import { useState } from "react";
 import { useSingleVerify } from "@/hooks/use-verify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, MailCheck, CheckCircle2, XCircle, AlertTriangle, Shield, Mail } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import {
+  Loader2,
+  MailCheck,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Shield,
+  Mail,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -61,13 +75,39 @@ export function EmailChecker() {
                 required
               />
             </div>
-            <Button type="submit" size="lg" className="h-11 px-8" disabled={isPending || !email}>
-              {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Verify"}
+            <Button
+              type="submit"
+              size="lg"
+              className="
+                h-11 px-8
+                flex items-center justify-center gap-2
+
+                bg-blue-500 text-primary-foreground
+                border border-primary/80
+
+                shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
+                active:translate-x-[1px]
+                active:translate-y-[2px]
+                active:shadow-[1px_2px_0_0_rgba(0,0,0,0.35)]
+
+                disabled:shadow-none
+                disabled:translate-x-0
+                disabled:translate-y-0
+                disabled:opacity-60
+
+                transition-all
+              "
+            >
+              {isPending ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                "VERIFY"
+              )}
             </Button>
           </form>
 
           {error && (
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className="mt-4 p-4 rounded-lg bg-destructive/10 text-destructive text-sm font-medium flex items-center gap-2"
@@ -91,12 +131,14 @@ export function EmailChecker() {
                 <div className="flex flex-col md:flex-row gap-8">
                   {/* Deliverable Status Section */}
                   <div className="flex flex-col items-center justify-center p-4 min-w-[160px]">
-                    <div className={cn(
-                      "w-24 h-24 rounded-full flex items-center justify-center border-4 mb-2 shadow-sm",
-                      data.deliverable 
-                        ? "text-green-600 bg-green-50 border-green-200" 
-                        : "text-red-600 bg-red-50 border-red-200"
-                    )}>
+                    <div
+                      className={cn(
+                        "w-24 h-24 rounded-full flex items-center justify-center border-4 mb-2 shadow-sm",
+                        data.deliverable
+                          ? "text-green-600 bg-green-50 border-green-200"
+                          : "text-red-600 bg-red-50 border-red-200",
+                      )}
+                    >
                       {data.deliverable ? (
                         <CheckCircle2 className="h-12 w-12" />
                       ) : (
@@ -106,23 +148,43 @@ export function EmailChecker() {
                     <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
                       {data.deliverable ? "YES" : "NO"}
                     </span>
-                    <span className={cn(
-                      "mt-1 text-xs font-medium px-2 py-1 rounded-full",
-                      data.deliverable ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                    )}>
+                    <span
+                      className={cn(
+                        "mt-1 text-xs font-medium px-2 py-1 rounded-full",
+                        data.deliverable
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700",
+                      )}
+                    >
                       {data.deliverable ? "DELIVERABLE" : "UNDELIVERABLE"}
                     </span>
                   </div>
 
                   {/* Details Section */}
                   <div className="flex-1 space-y-2">
-                    <h3 className="font-display font-semibold text-lg text-foreground mb-4">Verification Details</h3>
-                    <CheckItem label="Syntax Valid" valid={data.checks.syntax} />
-                    <CheckItem label="Domain Exists" valid={data.checks.domain} />
-                    <CheckItem label="MX Records Found" valid={data.checks.mx} />
-                    <CheckItem label="SMTP Server Active" valid={data.checks.smtp} />
+                    <h3 className="font-display font-semibold text-lg text-foreground mb-4">
+                      Verification Details
+                    </h3>
+                    <CheckItem
+                      label="Syntax Valid"
+                      valid={data.checks.syntax}
+                    />
+                    <CheckItem
+                      label="Domain Exists"
+                      valid={data.checks.domain}
+                    />
+                    <CheckItem
+                      label="MX Records Found"
+                      valid={data.checks.mx}
+                    />
+                    <CheckItem
+                      label="SMTP Server Active"
+                      valid={data.checks.smtp}
+                    />
                     <div className="flex items-center justify-between py-2 border-b border-border/50">
-                      <span className="text-sm font-medium text-muted-foreground">Mailbox Exists</span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Mailbox Exists
+                      </span>
                       {data.mailboxExists === true ? (
                         <CheckCircle2 className="h-5 w-5 text-green-500" />
                       ) : data.mailboxExists === false ? (
@@ -132,7 +194,9 @@ export function EmailChecker() {
                       )}
                     </div>
                     <div className="flex items-center justify-between py-2">
-                      <span className="text-sm font-medium text-muted-foreground">Not Disposable</span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        Not Disposable
+                      </span>
                       {!data.checks.disposable ? (
                         <CheckCircle2 className="h-5 w-5 text-green-500" />
                       ) : (
@@ -142,14 +206,20 @@ export function EmailChecker() {
 
                     {data.smtpProvider && (
                       <div className="flex items-center justify-between py-2 border-t border-border/50">
-                        <span className="text-sm font-medium text-muted-foreground">SMTP Provider</span>
-                        <span className="text-sm font-semibold text-foreground">{data.smtpProvider}</span>
+                        <span className="text-sm font-medium text-muted-foreground">
+                          SMTP Provider
+                        </span>
+                        <span className="text-sm font-semibold text-foreground">
+                          {data.smtpProvider}
+                        </span>
                       </div>
                     )}
 
                     {data.mxRecords && data.mxRecords.length > 0 && (
                       <div className="py-2 border-t border-border/50">
-                        <span className="text-sm font-medium text-muted-foreground block mb-1">MX Records</span>
+                        <span className="text-sm font-medium text-muted-foreground block mb-1">
+                          MX Records
+                        </span>
                         <div className="text-xs font-mono bg-muted p-2 rounded max-h-20 overflow-y-auto">
                           {data.mxRecords.map((record: string, idx: number) => (
                             <div key={idx}>{record}</div>

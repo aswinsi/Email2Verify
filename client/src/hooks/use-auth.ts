@@ -7,7 +7,11 @@ export function useAuth() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: user, isLoading, error } = useQuery({
+  const {
+    data: user,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: [api.auth.me.path],
     queryFn: async () => {
       const res = await fetch(api.auth.me.path, { credentials: "include" });
@@ -22,13 +26,13 @@ export function useAuth() {
     mutationFn: async () => {
       const firebaseUser = await signInWithGoogle();
       const idToken = await firebaseUser.getIdToken();
-      
+
       const res = await fetch(api.auth.login.path, {
         method: api.auth.login.method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          idToken, 
-          email: firebaseUser.email || "" 
+        body: JSON.stringify({
+          idToken,
+          email: firebaseUser.email || "",
         }),
         credentials: "include",
       });
@@ -46,7 +50,7 @@ export function useAuth() {
     onError: (err) => {
       toast({
         title: "Login failed",
-        description: err.message,
+
         variant: "destructive",
       });
     },
@@ -96,7 +100,7 @@ export function useGenerateApiKey() {
 
 export function useUpgradeTier() {
   const { toast } = useToast();
-  
+
   return useMutation({
     mutationFn: async (tier: "starter" | "pro" | "ultra") => {
       const res = await fetch(api.user.upgrade.path, {

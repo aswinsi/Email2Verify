@@ -1,15 +1,25 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuSeparator, 
-  DropdownMenuTrigger 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Loader2, Menu, X, ShieldCheck, LayoutDashboard, Zap, LogOut, User as UserIcon, MailSearch } from "lucide-react";
+import {
+  Loader2,
+  Menu,
+  X,
+  ShieldCheck,
+  LayoutDashboard,
+  Zap,
+  LogOut,
+  User as UserIcon,
+  MailSearch,
+} from "lucide-react";
 import { useState } from "react";
 
 export function Navbar() {
@@ -18,7 +28,8 @@ export function Navbar() {
   const [location] = useLocation();
 
   const navLinks = [
-    { href: "/features", label: "Features" },
+    { href: "/", label: "Verify Now" },
+    { href: "/bulk", label: "Bulk Verification" },
     { href: "/pricing", label: "Pricing" },
     { href: "/docs", label: "API Docs" },
   ];
@@ -30,55 +41,65 @@ export function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <Link
-              to="/"
-              className="flex items-center gap-2 font-display text-xl font-bold hover:opacity-90 transition-opacity"
-            >
-              <img
-                src="/logo.png"
-                alt="Email2Verify"
-                className="h-8 w-8"
-              />
-              <span className="text-blue-500">
-                Email<span className="text-lime-600">2Verify</span>
-              </span>
-            </Link>
+            to="/"
+            className="flex items-center gap-2 font-display text-xl font-bold hover:opacity-90 transition-opacity"
+          >
+            <img src="/logo.png" alt="Email2Verify" className="h-8 w-8" />
+            <span className="text-blue-500">
+              Email<span className="text-lime-600">2Verify</span>
+            </span>
+          </Link>
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
             {navLinks.map((link) => (
-              <Link 
-                key={link.href} 
-                href={link.href} 
+              <Link
+                key={link.href}
+                href={link.href}
                 className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
                 {link.label}
               </Link>
             ))}
-            
+
             {isLoading ? (
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             ) : isAuthenticated ? (
               <div className="flex items-center gap-4">
                 <Link href="/dashboard">
-                  <Button variant={location === "/dashboard" ? "secondary" : "ghost"} className="flex items-center gap-2">
+                  <Button
+                    variant={location === "/dashboard" ? "secondary" : "ghost"}
+                    className="flex items-center gap-2"
+                  >
                     <LayoutDashboard className="h-4 w-4" />
                     Dashboard
                   </Button>
                 </Link>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20">
+                    <Button
+                      variant="ghost"
+                      className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20"
+                    >
                       <Avatar className="h-9 w-9 border border-border">
-                        <AvatarImage src={`https://api.dicebear.com/9.x/croodles/svg?seed=${user.email}`} />
-                        <AvatarFallback>{user.email[0].toUpperCase()}</AvatarFallback>
+                        <AvatarImage
+                          src={`https://api.dicebear.com/9.x/croodles/svg?seed=${user.email}`}
+                        />
+                        <AvatarFallback>
+                          {user.email[0].toUpperCase()}
+                        </AvatarFallback>
                       </Avatar>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56 mt-2">
                     <div className="flex items-center justify-start gap-2 p-2">
                       <div className="flex flex-col space-y-1 leading-none">
-                        <p className="font-medium text-sm truncate max-w-[180px]">{user.email}</p>
-                        <p className="text-xs text-muted-foreground">{user.credits} credits left</p>
+                        <p className="font-medium text-sm truncate max-w-[180px]">
+                          {user.email}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {user.credits} credits left
+                        </p>
                       </div>
                     </div>
                     <DropdownMenuSeparator />
@@ -93,15 +114,44 @@ export function Navbar() {
                       </DropdownMenuItem>
                     </Link>
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem className="text-destructive cursor-pointer" onClick={() => logout()}>
+                    <DropdownMenuItem
+                      className="text-destructive cursor-pointer"
+                      onClick={() => logout()}
+                    >
                       <LogOut className="mr-2 h-4 w-4" /> Log out
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             ) : (
-              <Button onClick={() => login()} disabled={isLoggingIn} className="flex items-center gap-2">
-                {isLoggingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserIcon className="h-4 w-4" />}
+              <Button
+                onClick={() => login()}
+                disabled={isLoggingIn}
+                className="
+                  h-11 px-8
+                  flex items-center justify-center gap-2
+
+                  bg-lime-400 text-slate-900
+                  border border-primary/80
+
+                  shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
+                  active:translate-x-[1px]
+                  active:translate-y-[2px]
+                  active:shadow-[1px_2px_0_0_rgba(0,0,0,0.35)]
+
+                  disabled:shadow-none
+                  disabled:translate-x-0
+                  disabled:translate-y-0
+                  disabled:opacity-60
+
+                  transition-all
+                "
+              >
+                {isLoggingIn ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <UserIcon className="h-4 w-4" />
+                )}
                 Sign In
               </Button>
             )}
@@ -109,8 +159,16 @@ export function Navbar() {
 
           {/* Mobile Menu Button */}
           <div className="md:hidden">
-            <Button variant="ghost" size="icon" onClick={() => setIsOpen(!isOpen)}>
-              {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
             </Button>
           </div>
         </div>
@@ -120,8 +178,8 @@ export function Navbar() {
       {isOpen && (
         <div className="md:hidden border-t bg-background p-4 space-y-4 shadow-lg animate-in slide-in-from-top-5">
           {navLinks.map((link) => (
-            <Link 
-              key={link.href} 
+            <Link
+              key={link.href}
               href={link.href}
               className="block text-sm font-medium py-2 text-muted-foreground hover:text-foreground"
               onClick={() => setIsOpen(false)}
@@ -142,13 +200,47 @@ export function Navbar() {
                     <Zap className="mr-2 h-4 w-4" /> Bulk Verification
                   </Button>
                 </Link>
-                <Button variant="destructive" className="w-full justify-start" onClick={() => { logout(); setIsOpen(false); }}>
+                <Button
+                  variant="destructive"
+                  className="w-full justify-start"
+                  onClick={() => {
+                    logout();
+                    setIsOpen(false);
+                  }}
+                >
                   <LogOut className="mr-2 h-4 w-4" /> Log out
                 </Button>
               </div>
             ) : (
-              <Button className="w-full" onClick={() => { login(); setIsOpen(false); }} disabled={isLoggingIn}>
-                {isLoggingIn ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              <Button
+                className="
+                  h-11 px-8
+                  flex items-center justify-center gap-2
+
+                  bg-primary text-primary-foreground
+                  border border-primary/80
+
+                  shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
+                  active:translate-x-[1px]
+                  active:translate-y-[2px]
+                  active:shadow-[1px_2px_0_0_rgba(0,0,0,0.35)]
+
+                  disabled:shadow-none
+                  disabled:translate-x-0
+                  disabled:translate-y-0
+                  disabled:opacity-60
+
+                  transition-all
+                "
+                onClick={() => {
+                  login();
+                  setIsOpen(false);
+                }}
+                disabled={isLoggingIn}
+              >
+                {isLoggingIn ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : null}
                 Sign In
               </Button>
             )}

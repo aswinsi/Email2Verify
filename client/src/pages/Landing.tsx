@@ -8,6 +8,7 @@ import {
   UploadCloud,
   ShieldCheck,
   Zap,
+  Upload,
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
@@ -26,7 +27,6 @@ export default function Landing() {
         {/* Background Gradients */}
         <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob" />
         <div className="absolute top-0 -right-4 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000" />
-        
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -54,24 +54,48 @@ export default function Landing() {
             transition={{ delay: 0.2, duration: 0.5 }}
           >
             <EmailChecker />
-            <div className="mt-8 text-center">
-              <Button 
-                size="lg" 
-                variant="outline" 
-                className="gap-2" 
-                onClick={() => !user ? login() : setLocation("/bulk")}
+            <div className="mt-8 flex justify-center px-4 ">
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => (!user ? login() : setLocation("/bulk"))}
+                className="
+                w-full max-w-md
+                flex items-center justify-center gap-3
+                whitespace-normal text-center
+                px-5 py-6
+
+                bg-lime-100/60
+                border border-lime-300
+
+                shadow-[3px_4px_0_0_rgba(34,197,94,0.45)]
+                active:translate-x-[1px]
+                active:translate-y-[2px]
+                active:shadow-[1px_2px_0_0_rgba(34,197,94,0.45)]
+
+                hover:bg-lime-100
+                hover:border-lime-400
+                hover:-translate-y-[1px]
+                hover:shadow-[4px_6px_0_0_rgba(34,197,94,0.45)]
+
+                transition-all duration-150 ease-out
+                "
               >
-                <UploadCloud className="h-4 w-4" />
-                {user ? "Go to Bulk Verification" : "Sign in for Free Bulk Verification"}
+                <Upload className="h-5 w-5 shrink-0 group-hover:scale-110" />
+                <span className="leading-snug font-medium">
+                  {user
+                    ? "Go to Bulk Verification"
+                    : "Upload CSV for Free Bulk Verification"}
+                </span>
               </Button>
+
+
             </div>
+
           </motion.div>
         </div>
-        
       </section>
-      
 
-      
       {/* Features Grid */}
       <section className="py-24 bg-secondary/30 border-y border-border/50">
         <div className="container mx-auto px-4">
