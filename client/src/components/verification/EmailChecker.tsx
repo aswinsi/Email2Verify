@@ -134,29 +134,35 @@ export function EmailChecker() {
                     <div
                       className={cn(
                         "w-24 h-24 rounded-full flex items-center justify-center border-4 mb-2 shadow-sm",
-                        data.deliverable
-                          ? "text-green-600 bg-green-50 border-green-200"
-                          : "text-red-600 bg-red-50 border-red-200",
+                        data.mailboxExists === null
+                          ? "text-yellow-600 bg-yellow-50 border-yellow-200"
+                          : data.deliverable
+                            ? "text-green-600 bg-green-50 border-green-200"
+                            : "text-red-600 bg-red-50 border-red-200",
                       )}
                     >
-                      {data.deliverable ? (
+                      {data.mailboxExists === null ? (
+                        <AlertTriangle className="h-12 w-12" />
+                      ) : data.deliverable ? (
                         <CheckCircle2 className="h-12 w-12" />
                       ) : (
                         <XCircle className="h-12 w-12" />
                       )}
                     </div>
                     <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-                      {data.deliverable ? "YES" : "NO"}
+                      {data.mailboxExists === null ? "MAYBE" : data.deliverable ? "YES" : "NO"}
                     </span>
                     <span
                       className={cn(
                         "mt-1 text-xs font-medium px-2 py-1 rounded-full",
-                        data.deliverable
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700",
+                        data.mailboxExists === null
+                          ? "bg-yellow-100 text-yellow-700"
+                          : data.deliverable
+                            ? "bg-green-100 text-green-700"
+                            : "bg-red-100 text-red-700",
                       )}
                     >
-                      {data.deliverable ? "DELIVERABLE" : "UNDELIVERABLE"}
+                      {data.mailboxExists === null ? "UNCONFIRMED" : data.deliverable ? "DELIVERABLE" : "UNDELIVERABLE"}
                     </span>
                   </div>
 
@@ -165,6 +171,15 @@ export function EmailChecker() {
                     <h3 className="font-display font-semibold text-lg text-foreground mb-4">
                       Verification Details
                     </h3>
+                    {data.mailboxExists === null && (
+                      <div className="mb-4 p-3 rounded-md bg-yellow-50 border border-yellow-100 text-xs text-yellow-800 flex items-start gap-2">
+                        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                        <p>
+                          We were unable to perform mailbox verification for this particular email ID. 
+                          The mail server didn't provide a definitive response.
+                        </p>
+                      </div>
+                    )}
                     <CheckItem
                       label="Syntax Valid"
                       valid={data.checks.syntax}
