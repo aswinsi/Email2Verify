@@ -233,7 +233,7 @@ async function verifyEmail(email: string) {
               results.mailboxExists = false;
             } else if (code >= 400 && code < 500) {
               // Temporary failure / Greylisting
-              // If we already know MX exists, it's safer to not mark as false
+              console.log(`SMTP Greylist for ${email}: ${response}`);
               results.mailboxExists = null;
             }
             send('QUIT');
@@ -243,12 +243,20 @@ async function verifyEmail(email: string) {
         });
 
         socket.on('connect', () => {
+          console.log(`SMTP Connected to ${smtpHost} for ${email}`);
           results.smtp = true;
         });
 
         socket.on('error', (err) => {
+          console.error(`SMTP Error for ${email} at ${smtpHost}:`, err.message);
           clearTimeout(timeout);
           reject(err);
+        });
+
+        socket.on('timeout', () => {
+          console.error(`SMTP Timeout for ${email} at ${smtpHost}`);
+          socket.destroy();
+          reject(new Error('SMTP connection timeout'));
         });
 
         socket.on('end', () => {
