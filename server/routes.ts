@@ -215,7 +215,7 @@ async function verifyEmail(email: string) {
             const code = parseInt(line.substring(0, 3));
             console.log(`SMTP [${email}] [Step ${step}] Code ${code} Line: ${line}`);
 
-            if (step === 0 && line.includes('220')) {
+            if (step === 0 && line.startsWith('220')) {
               send(`EHLO email2verify.com`);
               step = 1;
             } else if (step === 1) {
@@ -230,7 +230,7 @@ async function verifyEmail(email: string) {
                 send(`RCPT TO:<${email}>`);
                 step = 3;
               } else if (code >= 400) {
-                // If MAIL FROM fails, RCPT TO definitely won't work
+                // If MAIL FROM fails (e.g. 550 due to IP blocking), it's not a mailbox existence issue
                 results.mailboxExists = null;
                 send('QUIT');
                 socket.end();
