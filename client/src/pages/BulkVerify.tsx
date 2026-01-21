@@ -1,3 +1,7 @@
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { useBulkVerify } from "@/hooks/use-verify";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { UploadCloud, FileText, Loader2, Table as TableIcon, CheckCircle2, XCircle, Download } from "lucide-react";
@@ -105,145 +109,154 @@ export default function BulkVerify() {
   const hasQuickEmails = quickPasteEmails.some(email => email.trim().includes('@'));
 
   return (
-    <div className="min-h-screen bg-background pb-12">
+    <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
-      <div className="container mx-auto px-4 py-12">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-3xl font-display font-bold mb-2">Bulk Verification</h1>
-          <p className="text-muted-foreground mb-8">Choose a method to verify multiple email addresses at once.</p>
+      <main className="flex-1">
+        <div className="container mx-auto px-4 py-12">
+          <div className="max-w-2xl mx-auto">
+            <h1 className="text-3xl font-display font-bold mb-2">Bulk Verification</h1>
+            <p className="text-muted-foreground mb-8">Choose a method to verify multiple email addresses at once.</p>
 
-          {activeJobId && jobStatus && (
-            <Card className="mb-8 border-primary/20 bg-primary/5">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center justify-between">
-                  <span>Job Progress</span>
-                  <span className="text-sm font-normal text-muted-foreground uppercase tracking-wider">
-                    {jobStatus.status}
-                  </span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="flex justify-between text-sm mb-1">
-                    <span> {jobStatus.totalEmails} Emails</span>
-                  </div> 
-                  <Progress value={(jobStatus.processed / jobStatus.totalEmails) * 100} className="h-2" />
-                  
-                  {jobStatus.status === 'completed' && (
-                    <div className="flex items-center justify-between pt-2">
-                      <div className="flex items-center text-green-600 text-sm font-medium">
-                        <CheckCircle2 className="h-4 w-4 mr-2" />
-                        Verification complete
-                      </div>
-                      <Button asChild size="sm" variant="default" className="gap-2">
-                        <a href={jobStatus.resultUrl || "#"} download={`results_${activeJobId}.csv`}>
-                          <Download className="h-4 w-4" /> Download Results
-                        </a>
-                      </Button>
-                    </div>
-                  )}
-
-                  {jobStatus.status === 'failed' && (
-                    <div className="flex items-center text-destructive text-sm font-medium pt-2">
-                      <XCircle className="h-4 w-4 mr-2" />
-                      Job failed. Please try again or contact support.
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          <Tabs defaultValue="upload" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="upload" className="flex items-center gap-2">
-                <UploadCloud className="h-4 w-4" /> CSV Upload
-              </TabsTrigger>
-              <TabsTrigger value="paste" className="flex items-center gap-2">
-                <TableIcon className="h-4 w-4" /> Quick Paste
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="upload">
-              <Card className="border-dashed border-2 border-border hover:border-primary/50 transition-colors">
-                <CardContent className="p-12">
-                  <div 
-                    {...getRootProps()} 
-                    className={`flex flex-col items-center justify-center text-center cursor-pointer min-h-[200px] ${isDragActive ? 'opacity-50' : ''}`}
-                  >
-                    <input {...getInputProps()} />
-                    {file ? (
-                      <div className="flex flex-col items-center">
-                        <FileText className="h-16 w-16 text-primary mb-4" />
-                        <p className="font-medium text-lg">{file.name}</p>
-                        <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(2)} KB</p>
-                        <Button variant="ghost" className="mt-4 text-destructive hover:text-destructive" onClick={(e) => {
-                          e.stopPropagation();
-                          setFile(null);
-                        }}>
-                          Remove
+            {activeJobId && jobStatus && (
+              <Card className="mb-8 border-primary/20 bg-primary/5">
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg flex items-center justify-between">
+                    <span>Job Progress</span>
+                    <span className="text-sm font-normal text-muted-foreground uppercase tracking-wider">
+                      {jobStatus.status}
+                    </span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="flex justify-between text-sm mb-1">
+                      <span> {jobStatus.totalEmails} Emails</span>
+                    </div> 
+                    <Progress value={(jobStatus.processed / jobStatus.totalEmails) * 100} className="h-2" />
+                    
+                    {jobStatus.status === 'completed' && (
+                      <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center text-green-600 text-sm font-medium">
+                          <CheckCircle2 className="h-4 w-4 mr-2" />
+                          Verification complete
+                        </div>
+                        <Button asChild size="sm" variant="default" className="gap-2">
+                          <a href={jobStatus.resultUrl || "#"} download={`results_${activeJobId}.csv`}>
+                            <Download className="h-4 w-4" /> Download Results
+                          </a>
                         </Button>
                       </div>
-                    ) : (
-                      <>
-                        <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                          <UploadCloud className="h-8 w-8 text-primary" />
-                        </div>
-                        <p className="text-lg font-medium mb-1">
-                          {isDragActive ? "Drop CSV here" : "Drag & drop your CSV file"}
-                        </p>
-                        <p className="text-sm text-muted-foreground mb-4">or click to browse</p>
-                        <p className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
-                          {user?.tier === 'free' ? "Free tier: max 10 emails" : "CSV format up to 10MB"}
-                        </p>
-                      </>
+                    )}
+
+                    {jobStatus.status === 'failed' && (
+                      <div className="flex items-center text-destructive text-sm font-medium pt-2">
+                        <XCircle className="h-4 w-4 mr-2" />
+                        Job failed. Please try again or contact support.
+                      </div>
                     )}
                   </div>
                 </CardContent>
               </Card>
-              <div className="mt-6 flex justify-end">
-                <Button size="lg" disabled={!file || isPending} onClick={handleUpload}>
-                  {isPending ? (
-                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
-                  ) : (
-                    "Start Bulk Verification"
-                  )}
-                </Button>
-              </div>
-            </TabsContent>
+            )}
 
-            <TabsContent value="paste">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Quick Paste Grid </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {quickPasteEmails.map((email, idx) => (
-                    <div key={idx} className="flex items-center gap-3">
-                      <div className="w-8 h-9 flex items-center justify-center bg-muted text-muted-foreground text-xs rounded border shrink-0">
-                        {idx + 1}
-                      </div>
-                      <Input
-                        placeholder="email@example.com"
-                        value={email}
-                        onChange={(e) => handleQuickPaste(idx, e.target.value)}
-                        className="font-mono text-sm"
-                      />
-                    </div>
-                  ))}
-                  <div className="mt-6 flex justify-end">
-                    <Button 
-                      size="lg" 
-                      disabled={!hasQuickEmails || isPending} 
-                      onClick={startQuickVerify}
+            <Tabs defaultValue="upload" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 mb-8">
+                <TabsTrigger value="upload" className="flex items-center gap-2">
+                  <UploadCloud className="h-4 w-4" /> CSV Upload
+                </TabsTrigger>
+                <TabsTrigger value="paste" className="flex items-center gap-2">
+                  <TableIcon className="h-4 w-4" /> Quick Paste
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="upload">
+                <Card className="border-dashed border-2 border-border hover:border-primary/50 transition-colors">
+                  <CardContent className="p-12">
+                    <div 
+                      {...getRootProps()} 
+                      className={`flex flex-col items-center justify-center text-center cursor-pointer min-h-[200px] ${isDragActive ? 'opacity-50' : ''}`}
                     >
-                      {isPending ? (
-                        <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
+                      <input {...getInputProps()} />
+                      {file ? (
+                        <div className="flex flex-col items-center">
+                          <FileText className="h-16 w-16 text-primary mb-4" />
+                          <p className="font-medium text-lg">{file.name}</p>
+                          <p className="text-sm text-muted-foreground">{(file.size / 1024).toFixed(2)} KB</p>
+                          <Button variant="ghost" className="mt-4 text-destructive hover:text-destructive" onClick={(e) => {
+                            e.stopPropagation();
+                            setFile(null);
+                          }}>
+                            Remove
+                          </Button>
+                        </div>
                       ) : (
-                        "Verify Grid Emails"
+                        <>
+                          <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                            <UploadCloud className="h-8 w-8 text-primary" />
+                          </div>
+                          <p className="text-lg font-medium mb-1">
+                            {isDragActive ? "Drop CSV here" : "Drag & drop your CSV file"}
+                          </p>
+                          <p className="text-sm text-muted-foreground mb-4">or click to browse</p>
+                          <p className="text-xs text-muted-foreground bg-muted px-3 py-1 rounded-full">
+                            {user?.tier === 'free' ? "Free tier: max 10 emails" : "CSV format up to 10MB"}
+                          </p>
+                        </>
                       )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                    </div>
+                  </CardContent>
+                </Card>
+                <div className="mt-6 flex justify-end">
+                  <Button size="lg" disabled={!file || isPending} onClick={handleUpload}>
+                    {isPending ? (
+                      <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
+                    ) : (
+                      "Start Bulk Verification"
+                    )}
+                  </Button>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="paste">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Quick Paste Grid </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    {quickPasteEmails.map((email, idx) => (
+                      <div key={idx} className="flex items-center gap-3">
+                        <div className="w-8 h-9 flex items-center justify-center bg-muted text-muted-foreground text-xs rounded border shrink-0">
+                          {idx + 1}
+                        </div>
+                        <Input
+                          placeholder="email@example.com"
+                          value={email}
+                          onChange={(e) => handleQuickPaste(idx, e.target.value)}
+                          className="font-mono text-sm"
+                        />
+                      </div>
+                    ))}
+                    <div className="mt-6 flex justify-end">
+                      <Button 
+                        size="lg" 
+                        disabled={!hasQuickEmails || isPending} 
+                        onClick={startQuickVerify}
+                      >
+                        {isPending ? (
+                          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
+                        ) : (
+                          "Verify Grid Emails"
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
