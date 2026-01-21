@@ -51,18 +51,23 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <StatCard 
             label="Credits Remaining" 
-            value={user.credits} 
+            value={user.tier === 'free' ? user.credits : "Unlimited"} 
             icon={CreditCard} 
-            trend={user.credits < 20 ? "Running low" : undefined}
-            trendUp={user.credits > 20}
+            trend={user.tier === 'free' && user.credits < 20 ? "Running low" : undefined}
+            trendUp={user.tier !== 'free' || user.credits > 20}
+          />
+          <StatCard 
+            label="Credits Used" 
+            value={jobs?.reduce((acc, job) => acc + (job.status === 'completed' ? job.totalEmails : job.processed), 0) || 0} 
+            icon={Activity} 
           />
           <StatCard 
             label="Current Plan" 
             value={user.tier.toUpperCase()} 
-            icon={Activity} 
+            icon={ShieldCheck} 
           />
           <StatCard 
             label="Total Jobs" 

@@ -210,10 +210,11 @@ async function verifyEmail(email: string) {
           const response = data.toString();
           const code = parseInt(response.substring(0, 3));
 
-          if (step === 0 && code === 220) {
+            if (step === 0 && code === 220) {
             send(`EHLO email2verify.com`);
             step = 1;
           } else if (step === 1 && code === 250) {
+            // Hotmail/Outlook sometimes need a second EHLO or specific MAIL FROM
             send(`MAIL FROM:<verify@email2verify.com>`);
             step = 2;
           } else if (step === 2 && code === 250) {
@@ -221,13 +222,17 @@ async function verifyEmail(email: string) {
             setTimeout(() => {
               send(`RCPT TO:<${email}>`);
               step = 3;
-            }, Math.random() * 500 + 500);
+            }, Math.random() * 1000 + 1000); // Increased delay for Outlook
           } else if (step === 3) {
             results.smtp = true;
+            // Outlook codes: 250 is success, 550 is no such user
             if (code === 250 || code === 251 || response.includes('2.1.5')) {
               results.mailboxExists = true;
             } else if (code === 550 || code === 551 || code === 554 || response.includes('5.1.1')) {
               results.mailboxExists = false;
+            } else if (code === 451 || code === 452) {
+              // Greylisting or temporary block
+              results.mailboxExists = null;
             }
             send('QUIT');
             socket.end();

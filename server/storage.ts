@@ -68,7 +68,10 @@ export class DatabaseStorage implements IStorage {
 
   async updateUserTier(id: number, tier: string): Promise<User> {
     const [user] = await db.update(users)
-      .set({ tier })
+      .set({ 
+        tier,
+        credits: (tier === 'starter' || tier === 'pro' || tier === 'ultra') ? 999999999 : 100 
+      })
       .where(eq(users.id, id))
       .returning();
     return user;
