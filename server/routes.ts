@@ -208,10 +208,9 @@ async function verifyEmail(email: string) {
 
         socket.on('data', (data) => {
           const response = data.toString();
-          // Split by both \r\n and \n to handle various server response styles
-          const lines = response.split(/\r?\n/).filter(l => l.trim());
+          const responseLines = response.split(/\r?\n/).filter(l => l.trim());
           
-          for (const line of lines) {
+          for (const line of responseLines) {
             const code = parseInt(line.substring(0, 3));
             console.log(`SMTP [${email}] [Step ${step}] Code ${code} Line: ${line}`);
 
@@ -219,40 +218,44 @@ async function verifyEmail(email: string) {
               send(`EHLO email2verify.com`);
               step = 1;
             } else if (step === 1) {
-              // 250 is the expected response for EHLO
-              // Multiline responses use 250- while the last line uses 250
+              // Handle multiline 250 responses for EHLO
               if (line.startsWith('250 ')) {
                 send(`MAIL FROM:<verify@email2verify.com>`);
                 step = 2;
               }
             } else if (step === 2) {
               if (line.startsWith('250 ')) {
+                // For Outlook/Hotmail/Yahoo, we might need a small delay or specific handling
+                // but the primary issue is the IP reputation and multiline parsing.
                 send(`RCPT TO:<${email}>`);
                 step = 3;
               } else if (code >= 400) {
-                // If MAIL FROM fails (e.g. 550 due to IP blocking), it's not a mailbox existence issue
+                // Blocked at MAIL FROM stage
                 results.mailboxExists = null;
                 send('QUIT');
                 socket.end();
               }
             } else if (step === 3) {
               results.smtp = true;
+              const lowerLine = line.toLowerCase();
               if (code === 250 || code === 251 || line.includes('2.1.5')) {
                 results.mailboxExists = true;
               } else if (code === 550 || code === 551 || code === 554 || line.includes('5.1.1')) {
-                // Only mark as false if it's a specific "mailbox not found" error
-                // Many providers use 550 for blocking too
-                if (line.toLowerCase().includes('not found') || 
-                    line.toLowerCase().includes('does not exist') || 
-                    line.toLowerCase().includes('invalid recipient') ||
-                    line.toLowerCase().includes('user unknown') ||
-                    line.includes('5.1.1')) {
+                // Distinguish between "user not found" and "blocked/other error"
+                const isNotFound = lowerLine.includes('not found') || 
+                                 lowerLine.includes('does not exist') || 
+                                 lowerLine.includes('invalid recipient') ||
+                                 lowerLine.includes('user unknown') ||
+                                 lowerLine.includes('no such user') ||
+                                 line.includes('5.1.1');
+                
+                if (isNotFound) {
                   results.mailboxExists = false;
                 } else {
+                  // Likely blocked or other error, mark as unknown/risky
                   results.mailboxExists = null;
                 }
-              } else if (code >= 400 && code < 500) {
-                // Temporary failure / Greylisting
+              } else {
                 results.mailboxExists = null;
               }
               send('QUIT');
