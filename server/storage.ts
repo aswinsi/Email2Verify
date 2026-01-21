@@ -12,10 +12,13 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   getUserByFirebaseUid(uid: string): Promise<User | undefined>;
   getUserByApiKey(apiKey: string): Promise<User | undefined>;
+  getUserByDodoCustomerId(dodoCustomerId: string): Promise<User | undefined>;
+  getUserByDodoSubscriptionId(dodoSubscriptionId: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserCredits(id: number, credits: number): Promise<User>;
   updateUserTier(id: number, tier: string): Promise<User>;
   updateUserApiKey(id: number, apiKey: string): Promise<User>;
+  updateUserDodoInfo(id: number, dodoCustomerId: string, dodoSubscriptionId?: string): Promise<User>;
 
   // Verifications
   createVerification(verification: InsertVerification): Promise<Verification>;
@@ -80,6 +83,26 @@ export class DatabaseStorage implements IStorage {
   async updateUserApiKey(id: number, apiKey: string): Promise<User> {
     const [user] = await db.update(users)
       .set({ apiKey })
+      .where(eq(users.id, id))
+      .returning();
+    return user;
+  }
+
+  async getUserByDodoCustomerId(dodoCustomerId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.dodoCustomerId, dodoCustomerId));
+    return user;
+  }
+
+  async getUserByDodoSubscriptionId(dodoSubscriptionId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.dodoSubscriptionId, dodoSubscriptionId));
+    return user;
+  }
+
+  async updateUserDodoInfo(id: number, dodoCustomerId: string, dodoSubscriptionId?: string): Promise<User> {
+    const updates: any = { dodoCustomerId };
+    if (dodoSubscriptionId) updates.dodoSubscriptionId = dodoSubscriptionId;
+    const [user] = await db.update(users)
+      .set(updates)
       .where(eq(users.id, id))
       .returning();
     return user;

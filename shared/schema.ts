@@ -10,6 +10,7 @@ export const users = pgTable("users", {
   credits: integer("credits").default(100).notNull(),
   tier: text("tier").default("free").notNull(), // free, starter, pro, ultra
   dodoCustomerId: text("dodo_customer_id"),
+  dodoSubscriptionId: text("dodo_subscription_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

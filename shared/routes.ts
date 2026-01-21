@@ -119,7 +119,7 @@ export const api = {
       method: "POST" as const,
       path: "/api/user/upgrade",
       input: z.object({
-        tier: z.enum(["starter", "pro", "ultimate"]),
+        tier: z.enum(["starter", "pro", "ultra"]),
       }),
       responses: {
         200: z.object({ checkoutUrl: z.string() }),

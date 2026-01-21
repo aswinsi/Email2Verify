@@ -98,7 +98,7 @@ export function useUpgradeTier() {
   const { toast } = useToast();
   
   return useMutation({
-    mutationFn: async (tier: "starter" | "pro" | "ultimate") => {
+    mutationFn: async (tier: "starter" | "pro" | "ultra") => {
       const res = await fetch(api.user.upgrade.path, {
         method: api.user.upgrade.method,
         headers: { "Content-Type": "application/json" },

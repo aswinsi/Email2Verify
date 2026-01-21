@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api, errorSchemas } from "@shared/routes";
@@ -7,6 +7,25 @@ import dns from "dns";
 import { promisify } from "util";
 import net from "net";
 import crypto from "crypto";
+import DodoPayments from "dodopayments";
+
+const dodoClient = new DodoPayments({
+  bearerToken: process.env.DODO_PAYMENTS_API_KEY,
+  environment: "live_mode",
+});
+
+const DODO_PRODUCT_IDS: Record<string, { productId: string; tier: string; bulkLimit: number }> = {
+  starter: { productId: "pdt_0NWmcZBsliFbLflIUgX12", tier: "starter", bulkLimit: 100 },
+  pro: { productId: "pdt_0NWmciEo68YL1CoDJso7y", tier: "pro", bulkLimit: 1000 },
+  ultra: { productId: "pdt_0NWmd1WjJFUPcJ6Hyqfap", tier: "ultra", bulkLimit: 10000 },
+};
+
+function getTierFromProductId(productId: string): string | null {
+  for (const [tier, config] of Object.entries(DODO_PRODUCT_IDS)) {
+    if (config.productId === productId) return tier;
+  }
+  return null;
+}
 
 const resolveMx = promisify(dns.resolveMx);
 const resolveTxt = promisify(dns.resolveTxt);
@@ -644,8 +663,140 @@ export async function registerRoutes(
   });
 
   app.post(api.user.upgrade.path, async (req, res) => {
-    // Dodo Payments Mock
-    res.json({ checkoutUrl: "https://test.dodopayments.com/checkout/mock" });
+    try {
+      const userId = (req.session as any).userId;
+      if (!userId) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      const { tier } = api.user.upgrade.input.parse(req.body);
+      const productConfig = DODO_PRODUCT_IDS[tier];
+      if (!productConfig) {
+        return res.status(400).json({ message: "Invalid tier" });
+      }
+
+      const returnUrl = `${req.protocol}://${req.get("host")}/dashboard?payment=success`;
+
+      const session = await dodoClient.checkoutSessions.create({
+        product_cart: [
+          { product_id: productConfig.productId, quantity: 1 }
+        ],
+        customer: {
+          email: user.email,
+          name: user.email.split("@")[0],
+        },
+        return_url: returnUrl,
+        metadata: {
+          userId: String(user.id),
+          tier: tier,
+        },
+      });
+
+      console.log("Dodo checkout session created:", session.session_id);
+      res.json({ checkoutUrl: session.checkout_url });
+    } catch (err) {
+      console.error("Upgrade error:", err);
+      res.status(500).json({ message: "Failed to create checkout session" });
+    }
+  });
+
+  app.post("/dodo/webhook", async (req: Request, res: Response) => {
+    try {
+      const webhookKey = process.env.DODO_PAYMENTS_WEBHOOK_KEY;
+      if (!webhookKey) {
+        console.error("Webhook key not configured");
+        return res.status(500).json({ message: "Webhook key not configured" });
+      }
+
+      const signature = req.headers["webhook-signature"] as string;
+      const webhookId = req.headers["webhook-id"] as string;
+      const webhookTimestamp = req.headers["webhook-timestamp"] as string;
+
+      if (!signature || !webhookId || !webhookTimestamp) {
+        console.error("Missing webhook headers");
+        return res.status(400).json({ message: "Missing webhook headers" });
+      }
+
+      const rawBody = (req as any).rawBody;
+      if (!rawBody) {
+        console.error("Missing raw body");
+        return res.status(400).json({ message: "Missing raw body" });
+      }
+
+      const signedContent = `${webhookId}.${webhookTimestamp}.${rawBody.toString()}`;
+      const secretBytes = Buffer.from(webhookKey.split("_")[1] || webhookKey, "base64");
+      const expectedSignature = crypto
+        .createHmac("sha256", secretBytes)
+        .update(signedContent)
+        .digest("base64");
+
+      const signatures = signature.split(" ");
+      const isValid = signatures.some((sig) => {
+        const [version, hash] = sig.split(",");
+        return version === "v1" && hash === expectedSignature;
+      });
+
+      if (!isValid) {
+        console.error("Invalid webhook signature");
+        return res.status(401).json({ message: "Invalid signature" });
+      }
+
+      const event = JSON.parse(rawBody.toString());
+      console.log("Dodo webhook event received:", event.type, event);
+
+      if (event.type === "subscription.active" || event.type === "subscription.renewed") {
+        const subscription = event.data;
+        const subscriptionId = subscription.subscription_id;
+        const customerId = subscription.customer?.customer_id;
+        const productId = subscription.product_id;
+
+        const tier = getTierFromProductId(productId);
+        if (!tier) {
+          console.error("Unknown product ID:", productId);
+          return res.status(200).json({ received: true });
+        }
+
+        let user = await storage.getUserByDodoSubscriptionId(subscriptionId);
+        if (!user && customerId) {
+          user = await storage.getUserByDodoCustomerId(customerId);
+        }
+        
+        if (!user && subscription.customer?.email) {
+          user = await storage.getUserByEmail(subscription.customer.email);
+        }
+
+        if (user) {
+          await storage.updateUserDodoInfo(user.id, customerId || user.dodoCustomerId || "", subscriptionId);
+          await storage.updateUserTier(user.id, tier);
+          console.log(`Updated user ${user.id} to tier ${tier} with subscription ${subscriptionId}`);
+        } else {
+          console.error("Could not find user for subscription:", subscriptionId);
+        }
+      } else if (event.type === "subscription.on_hold" || event.type === "subscription.failed") {
+        const subscription = event.data;
+        const subscriptionId = subscription.subscription_id;
+
+        const user = await storage.getUserByDodoSubscriptionId(subscriptionId);
+        if (user) {
+          await storage.updateUserTier(user.id, "free");
+          console.log(`Downgraded user ${user.id} to free due to ${event.type}`);
+        }
+      } else if (event.type === "payment.succeeded") {
+        console.log("Payment succeeded:", event.data?.payment_id);
+      } else if (event.type === "payment.failed") {
+        console.log("Payment failed:", event.data?.payment_id);
+      }
+
+      res.status(200).json({ received: true });
+    } catch (err) {
+      console.error("Webhook error:", err);
+      res.status(500).json({ message: "Webhook processing error" });
+    }
   });
 
   return httpServer;

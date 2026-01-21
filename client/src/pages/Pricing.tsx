@@ -61,16 +61,16 @@ const plans = [
   {
     id: "ultra",
     name: "Ultra",
-    price: "Custom",
+    price: "$99",
     desc: "For high volume",
-    credits: 999999,
+    credits: "Unlimited",
     features: [
       "Unlimited Credits",
       "Bulk upload (max 10000 emails)",
       "High Speed API",
       "Dedicated Support",
     ],
-    button: "Contact Us",
+    button: "Upgrade",
     popular: false,
   },
 ];
