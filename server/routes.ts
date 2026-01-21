@@ -240,7 +240,17 @@ async function verifyEmail(email: string) {
               if (code === 250 || code === 251 || line.includes('2.1.5')) {
                 results.mailboxExists = true;
               } else if (code === 550 || code === 551 || code === 554 || line.includes('5.1.1')) {
-                results.mailboxExists = false;
+                // Only mark as false if it's a specific "mailbox not found" error
+                // Many providers use 550 for blocking too
+                if (line.toLowerCase().includes('not found') || 
+                    line.toLowerCase().includes('does not exist') || 
+                    line.toLowerCase().includes('invalid recipient') ||
+                    line.toLowerCase().includes('user unknown') ||
+                    line.includes('5.1.1')) {
+                  results.mailboxExists = false;
+                } else {
+                  results.mailboxExists = null;
+                }
               } else if (code >= 400 && code < 500) {
                 // Temporary failure / Greylisting
                 results.mailboxExists = null;
