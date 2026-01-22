@@ -178,7 +178,7 @@ async function verifyEmail(email: string) {
 
   // 3. Domain/MX Records
   try {
-    const mxRecords = await resolveMx(domain);
+    const mxRecords = await resolveMx(domain).catch(() => []);
     if (mxRecords && mxRecords.length > 0) {
       results.domain = true;
       results.mx = true;
@@ -237,18 +237,22 @@ async function verifyEmail(email: string) {
             smtpConnected?: boolean;
             mailboxExists?: boolean | null;
           };
-          results.smtp = smtpResult.smtpConnected ?? results.mx;
+          results.smtp = smtpResult.smtpConnected ?? false;
           results.mailboxExists = smtpResult.mailboxExists ?? null;
+          
+          // If SMTP connection failed, we consider it undeliverable
+          if (!results.smtp) {
+            return { ...results, deliverable: false };
+          }
+          
           console.log(`External SMTP check for ${email}: connected=${results.smtp}, exists=${results.mailboxExists}`);
         } else {
-          console.warn(`External SMTP service returned ${response.status}, falling back`);
-          results.smtp = results.mx;
-          results.mailboxExists = null;
+          console.warn(`External SMTP service returned ${response.status}, failing`);
+          return { ...results, smtp: false, deliverable: false };
         }
       } catch (err) {
-        console.warn(`External SMTP service error for ${email}, falling back:`, (err as Error).message);
-        results.smtp = results.mx;
-        results.mailboxExists = null;
+        console.warn(`External SMTP service error for ${email}, failing:`, (err as Error).message);
+        return { ...results, smtp: false, deliverable: false };
       }
     } else {
       // Fallback: Direct SMTP verification (works in dev, blocked in prod on most platforms)
@@ -304,12 +308,14 @@ async function verifyEmail(email: string) {
 
           socket.on('error', (err) => {
             console.error(`SMTP Error for ${email} at ${smtpHost}:`, err.message);
+            results.smtp = false;
             clearTimeout(timeout);
             reject(err);
           });
 
           socket.on('timeout', () => {
             console.error(`SMTP Timeout for ${email} at ${smtpHost}`);
+            results.smtp = false;
             socket.destroy();
             reject(new Error('SMTP connection timeout'));
           });
