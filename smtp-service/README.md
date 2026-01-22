@@ -68,7 +68,11 @@ Some platforms still allow port 25. Try:
 | Environment Variable | Description | Default |
 |---------------------|-------------|---------|
 | `PORT` | Port to run the service | 3025 |
-| `API_SECRET` | Shared secret for authentication | none (disabled) |
+| `API_SECRET` | **Required in production** - Shared secret for authentication | none (disabled in dev) |
+| `NODE_ENV` | Environment mode (`development` or `production`) | development |
+| `ALLOWED_ORIGINS` | Comma-separated list of allowed CORS origins (production only) | none (CORS disabled) |
+
+**Security Note**: In production mode (`NODE_ENV=production`), the service will refuse to start if `API_SECRET` is not set.
 
 ## API Endpoints
 

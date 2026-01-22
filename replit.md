@@ -40,8 +40,17 @@ Multi-layer verification approach:
 1. Syntax validation (regex pattern matching)
 2. Disposable domain detection (hardcoded blocklist + database table)
 3. DNS checks (domain A record, MX records, SPF records)
-4. SMTP verification
-5. Deliverability scoring (0-100 scale)
+4. SMTP verification (via external microservice or direct connection)
+5. Mailbox existence check
+
+### SMTP Verification Architecture
+Port 25 (SMTP) is blocked in Replit's production environment. To enable mailbox verification in production:
+
+1. **External SMTP Service** (`smtp-service/`): Standalone Node.js microservice deployable on a VPS with port 25 access
+2. **Environment Variables**:
+   - `SMTP_SERVICE_URL`: URL of the deployed SMTP service (e.g., `https://smtp.yourdomain.com`)
+   - `SMTP_SERVICE_SECRET`: Shared secret for authentication
+3. **Fallback Behavior**: If no external service is configured, falls back to direct SMTP (works in dev, fails silently in prod)
 
 ### Shared Code Structure
 - `shared/schema.ts`: Database schema definitions and Zod validation schemas

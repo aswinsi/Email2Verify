@@ -23,10 +23,23 @@ const { promisify } = require('util');
 const app = express();
 const PORT = process.env.PORT || 3025;
 const API_SECRET = process.env.API_SECRET;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+
+// Security: Require API_SECRET in production
+if (NODE_ENV === 'production' && !API_SECRET) {
+  console.error('FATAL: API_SECRET environment variable is required in production mode.');
+  console.error('Set API_SECRET to a secure random string before starting the service.');
+  process.exit(1);
+}
 
 const resolveMx = promisify(dns.resolveMx);
 
-app.use(cors());
+// Only allow CORS from specific origins in production
+const corsOptions = {
+  origin: NODE_ENV === 'production' ? process.env.ALLOWED_ORIGINS?.split(',') || false : true,
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Simple auth middleware
