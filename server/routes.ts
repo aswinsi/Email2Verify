@@ -170,11 +170,11 @@ async function verifyEmail(email: string) {
   // 1. Syntax validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   results.syntax = emailRegex.test(email);
-  if (!results.syntax) return { ...results, deliverable: false };
+  if (!results.syntax) return { ...results, mailboxExists: false, deliverable: false };
 
   // 2. Disposable check
   results.disposable = DISPOSABLE_DOMAINS.has(domain.toLowerCase());
-  if (results.disposable) return { ...results, deliverable: false };
+  if (results.disposable) return { ...results, mailboxExists: false, deliverable: false };
 
   // 3. Domain/MX Records
   try {
@@ -328,8 +328,9 @@ async function verifyEmail(email: string) {
       } catch (err) {
         // Network restrictions often block port 25 in cloud environments
         console.warn(`Direct SMTP failed for ${email}: ${(err as Error).message}`);
-        results.smtp = results.mx;
-        results.mailboxExists = null;
+        results.smtp = false;
+        results.mailboxExists = false;
+        return { ...results, deliverable: false };
       }
     }
   }
