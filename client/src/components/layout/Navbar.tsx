@@ -29,6 +29,7 @@ export function Navbar() {
 
   const navLinks = [
     { href: "/", label: "Verify Now" },
+    { href: "/bulk", label: "Upload CSV" },
     { href: "/pricing", label: "Pricing" },
     { href: "/docs", label: "API Docs" },
   ];
@@ -80,11 +81,12 @@ export function Navbar() {
                       variant="ghost"
                       className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20"
                     >
-                      <Avatar className="h-9 w-9 border border-border">
+                      <Avatar className="h-9 w-9 bg-lime-200 border border-lime-300 ring-1 ring-lime-300/40">
+
                         <AvatarImage
                           src={`https://api.dicebear.com/9.x/croodles/svg?seed=${user.email}`}
                         />
-                        <AvatarFallback>
+                        <AvatarFallback className="bg-lime-200 text-slate-900">
                           {user.email[0].toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
@@ -123,36 +125,33 @@ export function Navbar() {
                 </DropdownMenu>
               </div>
             ) : (
-              <Button
-                onClick={() => login()}
-                disabled={isLoggingIn}
-                className="
-                  h-11 px-8
-                  flex items-center justify-center gap-2
+      <Button
+        onClick={() => login()}
+        disabled={isLoggingIn}
+        className="
+          h-11 px-6
+          flex items-center justify-center gap-3
 
-                  bg-lime-100 text-slate-900
-                  border border-primary/80
+          bg-lime-200 text-slate-900
+          border border-border
 
-                  shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
-                  active:translate-x-[1px]
-                  active:translate-y-[2px]
-                  active:shadow-[1px_2px_0_0_rgba(0,0,0,0.35)]
+          shadow-[2px_3px_0_0_rgba(0,0,0,0.25)]
+          active:translate-x-[1px]
+          active:translate-y-[2px]
+          active:shadow-[1px_2px_0_0_rgba(0,0,0,0.25)]
 
-                  disabled:shadow-none
-                  disabled:translate-x-0
-                  disabled:translate-y-0
-                  disabled:opacity-60
+          disabled:opacity-60
+          transition-all
+        "
+      >
+        {isLoggingIn ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <img src="/google.svg" alt="Google" className="h-4 w-4" />
+        )}
+        <span className="font-medium">Sign in with Google</span>
+      </Button>
 
-                  transition-all
-                "
-              >
-                {isLoggingIn ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <UserIcon className="h-4 w-4" />
-                )}
-                Sign In
-              </Button>
             )}
           </div>
 
@@ -211,37 +210,36 @@ export function Navbar() {
                 </Button>
               </div>
             ) : (
-              <Button
-                className="
-                  h-11 px-8
-                  flex items-center justify-center gap-2
+          <Button
+            className="
+              h-11 w-full
+              flex items-center justify-center gap-3
 
-                  bg-primary text-primary-foreground
-                  border border-primary/80
+              bg-lime-200 text-slate-900
+              border border-border
 
-                  shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
-                  active:translate-x-[1px]
-                  active:translate-y-[2px]
-                  active:shadow-[1px_2px_0_0_rgba(0,0,0,0.35)]
+              shadow-[2px_3px_0_0_rgba(0,0,0,0.25)]
+              active:translate-x-[1px]
+              active:translate-y-[2px]
+              active:shadow-[1px_2px_0_0_rgba(0,0,0,0.25)]
 
-                  disabled:shadow-none
-                  disabled:translate-x-0
-                  disabled:translate-y-0
-                  disabled:opacity-60
+              disabled:opacity-60
+              transition-all
+            "
+            onClick={() => {
+              login();
+              setIsOpen(false);
+            }}
+            disabled={isLoggingIn}
+          >
+            {isLoggingIn ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <img src="/google.svg" alt="Google" className="h-4 w-4" />
+            )}
+            <span className="font-medium">Sign in with Google</span>
+          </Button>
 
-                  transition-all
-                "
-                onClick={() => {
-                  login();
-                  setIsOpen(false);
-                }}
-                disabled={isLoggingIn}
-              >
-                {isLoggingIn ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : null}
-                Sign In
-              </Button>
             )}
           </div>
         </div>

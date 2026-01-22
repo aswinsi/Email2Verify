@@ -29,6 +29,8 @@ const plans = [
     ],
     button: "Current Plan",
     popular: false,
+    buttonClass:
+      "bg-muted text-muted-foreground border border-border cursor-not-allowed",
   },
   {
     id: "starter",
@@ -45,6 +47,8 @@ const plans = [
     ],
     button: "UPGRADE",
     popular: false,
+    buttonClass:
+      "bg-blue-600 text-white hover:bg-blue-700 shadow-[2px_3px_0_0_rgba(37,99,235,0.35)]",
   },
   {
     id: "pro",
@@ -61,6 +65,8 @@ const plans = [
     ],
     button: "UPGRADE",
     popular: true,
+    buttonClass:
+      "bg-lime-700 text-primary-foreground hover:bg-lime-700/90 shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]",
   },
   {
     id: "ultra",
@@ -77,8 +83,11 @@ const plans = [
     ],
     button: "UPGRADE",
     popular: false,
+    buttonClass:
+      "bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white hover:opacity-90 shadow-[2px_3px_0_0_rgba(217,70,239,0.4)]",
   },
 ];
+
 
 export default function Pricing() {
   const { user, login } = useAuth();
@@ -114,13 +123,13 @@ export default function Pricing() {
                 className={cn(
                   "relative flex flex-col hover:shadow-xl transition-all duration-300",
                   plan.popular
-                    ? "border-primary shadow-lg scale-105 z-10"
+                    ? "border-lime-400 shadow-lg scale-105 z-10"
                     : "border-border",
                 )}
               >
                 {plan.popular && (
                   <div className="absolute top-0 inset-x-0 -mt-3 text-center">
-                    <span className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+                    <span className="bg-lime-700 text-primary-foreground text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
                       Most Popular
                     </span>
                   </div>
@@ -145,17 +154,24 @@ export default function Pricing() {
                 </CardContent>
                 <CardFooter>
                   <Button
-                    className="w-full"
-                    variant={plan.popular ? "default" : "outline"}
                     onClick={() => handleAction(plan.id)}
                     disabled={isPending || plan.id === "free"}
+                    className={cn(
+                      "w-full font-semibold transition-all",
+                      "active:translate-x-[1px] active:translate-y-[2px]",
+                      isPending && "opacity-70 pointer-events-none",
+                      user?.tier === plan.id
+                        ? "bg-muted text-muted-foreground border border-border"
+                        : plan.buttonClass
+                    )}
                   >
-                    {isPending && plan.popular ? (
+                    {isPending && user?.tier !== plan.id ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : null}
                     {user?.tier === plan.id ? "Current Plan" : plan.button}
                   </Button>
                 </CardFooter>
+
               </Card>
             ))}
           </div>
