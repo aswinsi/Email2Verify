@@ -203,9 +203,13 @@ async function verifyEmail(email: string) {
       } else {
         results.smtpProvider = domain;
       }
+    } else {
+      // MX records empty or not found
+      return { ...results, domain: false, mx: false, deliverable: false };
     }
   } catch (err) {
-    return { ...results, deliverable: false };
+    // DNS resolution failed
+    return { ...results, domain: false, mx: false, deliverable: false };
   }
 
   // 4. SMTP Check with Mailbox Probing

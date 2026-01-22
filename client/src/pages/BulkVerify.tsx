@@ -68,11 +68,31 @@ export default function BulkVerify() {
 
     const reader = new FileReader();
     reader.onload = () => {
-      const base64 = (reader.result as string).split(',')[1];
+      const content = reader.result as string;
+      const lines = content.split('\n').filter(line => line.trim());
+      const emailCount = lines.slice(1).filter(line => line.includes('@')).length;
+      
+      const maxEmails = user?.tier === 'starter' ? 100 : user?.tier === 'pro' ? 1000 : user?.tier === 'ultra' ? 10000 : 10;
+
+      if (emailCount > maxEmails) {
+        toast({
+          title: "Limit exceeded",
+          description: `Your current plan (${user?.tier || 'free'}) allows up to ${maxEmails} emails per bulk job. This file has ${emailCount} emails.`,
+          variant: "destructive"
+        });
+        return;
+      }
+
+      const base64 = content.split(',')[1] || btoa(content);
       uploadCsv(base64);
       setFile(null);
     };
-    reader.readAsDataURL(file);
+    
+    if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+      reader.readAsText(file);
+    } else {
+      reader.readAsDataURL(file);
+    }
   };
 
   const handleQuickPaste = (index: number, value: string) => {
@@ -96,6 +116,16 @@ export default function BulkVerify() {
       toast({
         title: "No emails entered",
         description: "Please enter at least one valid email address.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const maxEmails = user?.tier === 'starter' ? 100 : user?.tier === 'pro' ? 1000 : user?.tier === 'ultra' ? 10000 : 10;
+    if (validEmails.length > maxEmails) {
+      toast({
+        title: "Limit exceeded",
+        description: `Your current plan (${user?.tier || 'free'}) allows up to ${maxEmails} emails per bulk job.`,
         variant: "destructive"
       });
       return;
