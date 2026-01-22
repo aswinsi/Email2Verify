@@ -210,83 +210,118 @@ async function verifyEmail(email: string) {
   }
 
   // 4. SMTP Check with Mailbox Probing
+  // First try external SMTP service (for production where port 25 is blocked)
+  // Falls back to direct SMTP if external service is not configured or unavailable
   if (results.mx && results.mxRecords.length > 0) {
-    try {
-      const smtpHost = results.mxRecords[0];
-      await new Promise((resolve, reject) => {
-        const socket = net.createConnection(25, smtpHost);
-        const timeout = setTimeout(() => {
-          socket.destroy();
-          reject(new Error('SMTP connection timeout'));
-        }, 10000);
+    const smtpServiceUrl = process.env.SMTP_SERVICE_URL;
+    const smtpServiceSecret = process.env.SMTP_SERVICE_SECRET;
+    
+    if (smtpServiceUrl) {
+      // Use external SMTP verification service
+      try {
+        const response = await fetch(`${smtpServiceUrl}/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(smtpServiceSecret ? { 'x-api-secret': smtpServiceSecret } : {}),
+          },
+          body: JSON.stringify({ email }),
+          signal: AbortSignal.timeout(20000),
+        });
+        
+        if (response.ok) {
+          const smtpResult = await response.json() as {
+            smtpConnected?: boolean;
+            mailboxExists?: boolean | null;
+          };
+          results.smtp = smtpResult.smtpConnected ?? results.mx;
+          results.mailboxExists = smtpResult.mailboxExists ?? null;
+          console.log(`External SMTP check for ${email}: connected=${results.smtp}, exists=${results.mailboxExists}`);
+        } else {
+          console.warn(`External SMTP service returned ${response.status}, falling back`);
+          results.smtp = results.mx;
+          results.mailboxExists = null;
+        }
+      } catch (err) {
+        console.warn(`External SMTP service error for ${email}, falling back:`, (err as Error).message);
+        results.smtp = results.mx;
+        results.mailboxExists = null;
+      }
+    } else {
+      // Fallback: Direct SMTP verification (works in dev, blocked in prod on most platforms)
+      try {
+        const smtpHost = results.mxRecords[0];
+        await new Promise((resolve, reject) => {
+          const socket = net.createConnection(25, smtpHost);
+          const timeout = setTimeout(() => {
+            socket.destroy();
+            reject(new Error('SMTP connection timeout'));
+          }, 10000);
 
-        let step = 0;
-        const send = (data: string) => {
-          if (!socket.destroyed) socket.write(data + '\r\n');
-        };
+          let step = 0;
+          const send = (data: string) => {
+            if (!socket.destroyed) socket.write(data + '\r\n');
+          };
 
-        socket.on('data', (data) => {
-          const response = data.toString();
-          const code = parseInt(response.substring(0, 3));
+          socket.on('data', (data) => {
+            const response = data.toString();
+            const code = parseInt(response.substring(0, 3));
 
             if (step === 0 && code === 220) {
-            send(`EHLO email2verify.com`);
-            step = 1;
-          } else if (step === 1 && code === 250) {
-            // Hotmail/Outlook sometimes need a second EHLO or specific MAIL FROM
-            send(`MAIL FROM:<verify@email2verify.com>`);
-            step = 2;
-          } else if (step === 2 && code === 250) {
-            // Apply a small random delay before RCPT TO
-            setTimeout(() => {
-              send(`RCPT TO:<${email}>`);
-              step = 3;
-            }, Math.random() * 1000 + 1000); // Increased delay for Outlook
-          } else if (step === 3) {
-            results.smtp = true;
-            // Outlook/Hotmail can be tricky. Some return 250 for all RCPT TO if they use catch-alls
-            // or if they want to avoid harvesting. 550 is a definitive no.
-            if (code === 250 || code === 251 || response.includes('2.1.5')) {
-              results.mailboxExists = true;
-            } else if (code === 550 || code === 551 || code === 554 || response.includes('5.1.1')) {
-              results.mailboxExists = false;
-            } else if (code >= 400 && code < 500) {
-              // Temporary failure / Greylisting
-              console.log(`SMTP Greylist for ${email}: ${response}`);
-              results.mailboxExists = null;
+              send(`EHLO email2verify.com`);
+              step = 1;
+            } else if (step === 1 && code === 250) {
+              send(`MAIL FROM:<verify@email2verify.com>`);
+              step = 2;
+            } else if (step === 2 && code === 250) {
+              setTimeout(() => {
+                send(`RCPT TO:<${email}>`);
+                step = 3;
+              }, Math.random() * 1000 + 1000);
+            } else if (step === 3) {
+              results.smtp = true;
+              if (code === 250 || code === 251 || response.includes('2.1.5')) {
+                results.mailboxExists = true;
+              } else if (code === 550 || code === 551 || code === 554 || response.includes('5.1.1')) {
+                results.mailboxExists = false;
+              } else if (code >= 400 && code < 500) {
+                console.log(`SMTP Greylist for ${email}: ${response}`);
+                results.mailboxExists = null;
+              }
+              send('QUIT');
+              socket.end();
+              resolve(true);
             }
-            send('QUIT');
-            socket.end();
+          });
+
+          socket.on('connect', () => {
+            console.log(`SMTP Connected to ${smtpHost} for ${email}`);
+            results.smtp = true;
+          });
+
+          socket.on('error', (err) => {
+            console.error(`SMTP Error for ${email} at ${smtpHost}:`, err.message);
+            clearTimeout(timeout);
+            reject(err);
+          });
+
+          socket.on('timeout', () => {
+            console.error(`SMTP Timeout for ${email} at ${smtpHost}`);
+            socket.destroy();
+            reject(new Error('SMTP connection timeout'));
+          });
+
+          socket.on('end', () => {
+            clearTimeout(timeout);
             resolve(true);
-          }
+          });
         });
-
-        socket.on('connect', () => {
-          console.log(`SMTP Connected to ${smtpHost} for ${email}`);
-          results.smtp = true;
-        });
-
-        socket.on('error', (err) => {
-          console.error(`SMTP Error for ${email} at ${smtpHost}:`, err.message);
-          clearTimeout(timeout);
-          reject(err);
-        });
-
-        socket.on('timeout', () => {
-          console.error(`SMTP Timeout for ${email} at ${smtpHost}`);
-          socket.destroy();
-          reject(new Error('SMTP connection timeout'));
-        });
-
-        socket.on('end', () => {
-          clearTimeout(timeout);
-          resolve(true);
-        });
-      });
-    } catch (err) {
-      // Replit network restrictions often block port 25
-      results.smtp = results.mx;
-      results.mailboxExists = null; // Mark as unknown if connection fails
+      } catch (err) {
+        // Network restrictions often block port 25 in cloud environments
+        console.warn(`Direct SMTP failed for ${email}: ${(err as Error).message}`);
+        results.smtp = results.mx;
+        results.mailboxExists = null;
+      }
     }
   }
 
