@@ -11,7 +11,6 @@ import DodoPayments from "dodopayments";
 
 const dodoClient = new DodoPayments({
   bearerToken: process.env.DODO_PAYMENTS_API_KEY,
-  environment: "live_mode",
 });
 
 const DODO_PRODUCT_IDS: Record<string, { productId: string; tier: string; bulkLimit: number }> = {
