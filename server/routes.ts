@@ -205,11 +205,11 @@ async function verifyEmail(email: string) {
       }
     } else {
       // MX records empty or not found
-      return { ...results, domain: false, mx: false, deliverable: false };
+      return { ...results, domain: false, mx: false, smtp: false, mailboxExists: false, deliverable: false };
     }
   } catch (err) {
     // DNS resolution failed
-    return { ...results, domain: false, mx: false, deliverable: false };
+    return { ...results, domain: false, mx: false, smtp: false, mailboxExists: false, deliverable: false };
   }
 
   // 4. SMTP Check with Mailbox Probing
@@ -242,17 +242,17 @@ async function verifyEmail(email: string) {
           
           // If SMTP connection failed, we consider it undeliverable
           if (!results.smtp) {
-            return { ...results, deliverable: false };
+            return { ...results, mailboxExists: false, deliverable: false };
           }
           
           console.log(`External SMTP check for ${email}: connected=${results.smtp}, exists=${results.mailboxExists}`);
         } else {
           console.warn(`External SMTP service returned ${response.status}, failing`);
-          return { ...results, smtp: false, deliverable: false };
+          return { ...results, smtp: false, mailboxExists: false, deliverable: false };
         }
       } catch (err) {
         console.warn(`External SMTP service error for ${email}, failing:`, (err as Error).message);
-        return { ...results, smtp: false, deliverable: false };
+        return { ...results, smtp: false, mailboxExists: false, deliverable: false };
       }
     } else {
       // Fallback: Direct SMTP verification (works in dev, blocked in prod on most platforms)
