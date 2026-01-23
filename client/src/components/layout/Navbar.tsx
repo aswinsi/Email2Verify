@@ -31,7 +31,6 @@ export function Navbar() {
     { href: "/", label: "Verify Now" },
     { href: "/bulk", label: "Upload CSV" },
     { href: "/pricing", label: "Pricing" },
-    { href: "/docs", label: "API Docs" },
   ];
 
   const isAuthenticated = !!user;
@@ -52,15 +51,52 @@ export function Navbar() {
 
           {/* Desktop Nav */}
           <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {/* Tools Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="text-sm font-medium">
+                  Tools
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="mt-2">
+                <Link href="/">
+                  <DropdownMenuItem className="cursor-pointer bg-blue-200">
+                    Single Email Verification
+                  </DropdownMenuItem>
+                </Link>
+                <Link href="/bulk">
+                  <DropdownMenuItem className="cursor-pointer bg-lime-200">
+                    Bulk Email Verification
+                  </DropdownMenuItem>
+                </Link>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Resources Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="text-sm font-medium">
+                  Resources
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="mt-2">
+                <Link href="/pricing">
+                  <DropdownMenuItem className="cursor-pointer bg-yellow-200">
+                    Pricing
+                  </DropdownMenuItem>
+                </Link>
+                <Link href="/docs">
+                  <DropdownMenuItem className="cursor-pointer bg-blue-200">
+                    API Docs
+                  </DropdownMenuItem>
+                </Link>
+                <Link href="/how-it-works">
+                  <DropdownMenuItem className="cursor-pointer bg-lime-200">
+                    How it Works
+                  </DropdownMenuItem>
+                </Link>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             {isLoading ? (
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -82,7 +118,6 @@ export function Navbar() {
                       className="relative h-9 w-9 rounded-full ring-offset-background transition-all hover:ring-2 hover:ring-primary/20"
                     >
                       <Avatar className="h-9 w-9 bg-lime-200 border border-lime-300 ring-1 ring-lime-300/40">
-
                         <AvatarImage
                           src={`https://api.dicebear.com/9.x/croodles/svg?seed=${user.email}`}
                         />
@@ -125,10 +160,10 @@ export function Navbar() {
                 </DropdownMenu>
               </div>
             ) : (
-      <Button
-        onClick={() => login()}
-        disabled={isLoggingIn}
-        className="
+              <Button
+                onClick={() => login()}
+                disabled={isLoggingIn}
+                className="
           h-11 px-6
           flex items-center justify-center gap-3
 
@@ -143,15 +178,14 @@ export function Navbar() {
           disabled:opacity-60
           transition-all
         "
-      >
-        {isLoggingIn ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <img src="/google.svg" alt="Google" className="h-4 w-4" />
-        )}
-        <span className="font-medium">Sign in with Google</span>
-      </Button>
-
+              >
+                {isLoggingIn ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <img src="/google.svg" alt="Google" className="h-4 w-4" />
+                )}
+                <span className="font-medium">Sign in with Google</span>
+              </Button>
             )}
           </div>
 
@@ -185,6 +219,28 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+
+          {/* Mobile Resources (Collapsible) */}
+          <div className="border-t pt-4">
+            <p className="text-sm font-medium text-muted-foreground mb-2">
+              Resources
+            </p>
+            <Link
+              href="/docs"
+              className="block text-sm font-medium py-2 text-muted-foreground hover:text-foreground"
+              onClick={() => setIsOpen(false)}
+            >
+              API Docs
+            </Link>
+            <Link
+              href="/how-it-works"
+              className="block text-sm font-medium py-2 text-muted-foreground hover:text-foreground"
+              onClick={() => setIsOpen(false)}
+            >
+              How it Works
+            </Link>
+          </div>
+
           <div className="pt-2 border-t">
             {isAuthenticated ? (
               <div className="space-y-2">
@@ -210,8 +266,8 @@ export function Navbar() {
                 </Button>
               </div>
             ) : (
-          <Button
-            className="
+              <Button
+                className="
               h-11 w-full
               flex items-center justify-center gap-3
 
@@ -226,20 +282,19 @@ export function Navbar() {
               disabled:opacity-60
               transition-all
             "
-            onClick={() => {
-              login();
-              setIsOpen(false);
-            }}
-            disabled={isLoggingIn}
-          >
-            {isLoggingIn ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <img src="/google.svg" alt="Google" className="h-4 w-4" />
-            )}
-            <span className="font-medium">Sign in with Google</span>
-          </Button>
-
+                onClick={() => {
+                  login();
+                  setIsOpen(false);
+                }}
+                disabled={isLoggingIn}
+              >
+                {isLoggingIn ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <img src="/google.svg" alt="Google" className="h-4 w-4" />
+                )}
+                <span className="font-medium">Sign in with Google</span>
+              </Button>
             )}
           </div>
         </div>

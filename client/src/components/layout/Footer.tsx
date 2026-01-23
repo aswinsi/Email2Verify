@@ -16,13 +16,28 @@ export function Footer() {
           </p>
         </div>
         <div className="flex gap-6">
-          <Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link
+            href="/about"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
+            About
+          </Link>
+          <Link
+            href="/terms"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
             Terms
           </Link>
-          <Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link
+            href="/privacy"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
             Privacy
           </Link>
-          <Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link
+            href="/contact"
+            className="text-sm text-muted-foreground hover:text-foreground"
+          >
             Contact
           </Link>
         </div>
