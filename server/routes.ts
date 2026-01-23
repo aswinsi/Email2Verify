@@ -63,6 +63,7 @@ async function verifyEmail(email: string) {
     mx: false,
     smtp: false,
     mailboxExists: null as boolean | null,
+    catchAll: null as boolean | null,
     mxRecords: [] as string[],
     smtpProvider: null as string | null,
     domainAge: null as number | null,
@@ -137,9 +138,11 @@ async function verifyEmail(email: string) {
           const smtpResult = await response.json() as {
             smtpConnected?: boolean;
             mailboxExists?: boolean | null;
+            catchAll?: boolean | null;
           };
           results.smtp = smtpResult.smtpConnected ?? false;
           results.mailboxExists = smtpResult.mailboxExists ?? null;
+          results.catchAll = smtpResult.catchAll ?? null;
           
           // If SMTP connection failed, we consider it undeliverable
           if (!results.smtp) {
@@ -248,7 +251,7 @@ async function verifyEmail(email: string) {
                      results.smtp && 
                      (results.mailboxExists !== false);
 
-  return { ...results, deliverable };
+  return { ...results, deliverable, catchAll: results.catchAll };
 }
 
 // --- Background Job Processor ---
@@ -300,6 +303,7 @@ function startJobProcessor() {
                 email,
                 deliverable: verificationResult.deliverable,
                 mailboxExists: verificationResult.mailboxExists,
+                catchAll: verificationResult.catchAll || null,
                 syntax: verificationResult.syntax,
                 disposable: verificationResult.disposable,
                 domain: verificationResult.domain,
@@ -331,6 +335,7 @@ function startJobProcessor() {
                   mx: verificationResult.mx,
                   smtp: verificationResult.smtp,
                   mailboxExists: verificationResult.mailboxExists,
+                  catchAll: verificationResult.catchAll || null,
                 },
                 score: 0, // No longer using score
               });
@@ -360,9 +365,9 @@ function startJobProcessor() {
 
           // Generate results CSV
           const resultsCsv = [
-            'Email,Deliverable,Mailbox Exists,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age',
+            'Email,Deliverable,Mailbox Exists,Catch-all,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age',
             ...results.map(r => 
-              `${r.email},${r.deliverable},${r.mailboxExists === null ? 'Unknown' : r.mailboxExists},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`
+              `${r.email},${r.deliverable},${r.mailboxExists === null ? 'Unknown' : r.mailboxExists},${r.deliverable === false ? '-' : (r.catchAll === true ? 'Yes' : (r.catchAll === false ? 'No' : 'Unknown'))},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`
             )
           ].join('\n');
 

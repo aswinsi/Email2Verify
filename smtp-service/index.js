@@ -100,11 +100,32 @@ app.post('/verify', authMiddleware, async (req, res) => {
     // Perform SMTP verification
     const result = await performSmtpVerification(email, smtpHost);
     
+    // Catch-all detection
+    let catchAll = null;
+    if (result.mailboxExists) {
+      const randomLocalParts = [
+        `nonexistent.${Math.random().toString(36).substring(7)}`,
+        `verify.test.${Math.random().toString(36).substring(7)}`
+      ];
+      
+      let successCount = 0;
+      for (const localPart of randomLocalParts) {
+        const testEmail = `${localPart}@${domain}`;
+        const testResult = await performSmtpVerification(testEmail, smtpHost);
+        if (testResult.mailboxExists) {
+          successCount++;
+        }
+      }
+      
+      catchAll = successCount === randomLocalParts.length;
+    }
+
     res.json({
       email,
       smtpHost,
       smtpConnected: result.connected,
       mailboxExists: result.mailboxExists,
+      catchAll: catchAll,
       responseCode: result.code,
       responseMessage: result.message,
     });

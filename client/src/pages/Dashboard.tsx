@@ -253,6 +253,13 @@ export default function Dashboard() {
                               </span>
                             </span>
                           </TableCell>
+                          <TableCell>
+                            {job.status === "completed" && (
+                              <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
+                                Catch-all Check Enabled
+                              </Badge>
+                            )}
+                          </TableCell>
                           <TableCell className="text-right">
                             {job.resultUrl && (
                               <Button variant="ghost" size="sm" asChild>

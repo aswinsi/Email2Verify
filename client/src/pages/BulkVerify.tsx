@@ -4,7 +4,7 @@ import { useBulkVerify } from "@/hooks/use-verify";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { UploadCloud, FileText, Loader2, Table as TableIcon, CheckCircle2, XCircle, Download } from "lucide-react";
+import { UploadCloud, FileText, Loader2, Table as TableIcon, CheckCircle2, XCircle, Download, Info } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 import { useCallback, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -204,6 +204,15 @@ export default function BulkVerify() {
                             </div>
                           </div>
                         </div>
+
+                        {jobStatus.status === 'completed' && (
+                          <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground flex items-center gap-2">
+                            <Info className="h-4 w-4 text-blue-500" />
+                            Catch-all detection is included in the CSV results. 
+                            <span className="text-yellow-600 font-medium ml-1">Yes (Yellow)</span> / 
+                            <span className="text-green-600 font-medium ml-1">No (Green)</span>
+                          </div>
+                        )}
 
                         <div className="flex justify-end">
                           <Button asChild size="sm" variant="default" className="gap-2">
