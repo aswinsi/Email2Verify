@@ -103,7 +103,7 @@ async function verifyEmail(email: string) {
       } else if (primaryMx.includes('icloud') || primaryMx.includes('apple')) {
         results.smtpProvider = 'iCloud Mail';
       } else {
-        results.smtpProvider = domain;
+        results.smtpProvider = primaryMx;
       }
     } else {
       // MX records empty or not found
