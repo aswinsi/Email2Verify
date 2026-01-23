@@ -63,6 +63,7 @@ export const api = {
           email: z.string(),
           deliverable: z.boolean(),
           mailboxExists: z.boolean().nullable(),
+          catchAll: z.boolean().nullable().optional(),
           checks: z.object({
             syntax: z.boolean(),
             disposable: z.boolean(),
@@ -73,8 +74,8 @@ export const api = {
             catchAll: z.boolean().nullable().optional(),
           }),
           mxRecords: z.array(z.string()).optional(),
-          smtpProvider: z.string().nullable().optional(), // ADDED
-          domainAge: z.number().nullable().optional(), // ADDED
+          smtpProvider: z.string().nullable().optional(),
+          domainAge: z.number().nullable().optional(),
           creditsRemaining: z.number(),
         }),
         400: errorSchemas.validation,

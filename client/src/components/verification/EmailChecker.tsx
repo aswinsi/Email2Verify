@@ -221,17 +221,17 @@ export function EmailChecker() {
                       )}
                     </div>
 
-                    {data.deliverable && (data as any).catchAll !== null && (
+                    {data.deliverable && data.catchAll !== null && data.catchAll !== undefined && (
                       <div className="flex items-center justify-between py-2 border-t border-border/50">
                         <span className="text-sm font-medium text-muted-foreground">
                           Catch-all Domain
                         </span>
                         <Badge variant="outline" className={cn(
-                          (data as any).catchAll 
+                          data.catchAll 
                             ? "bg-yellow-50 text-yellow-700 border-yellow-200" 
                             : "bg-green-50 text-green-700 border-green-200"
                         )}>
-                          {(data as any).catchAll ? "Yes" : "No"}
+                          {data.catchAll ? "Yes" : "No"}
                         </Badge>
                       </div>
                     )}
