@@ -102,29 +102,22 @@ app.post('/verify', authMiddleware, async (req, res) => {
     
     // Catch-all detection
     let catchAll = null;
-    if (result.mailboxExists === true) {
+    if (result.mailboxExists) {
       const randomLocalParts = [
         `nonexistent.${Math.random().toString(36).substring(7)}`,
         `verify.test.${Math.random().toString(36).substring(7)}`
       ];
       
-      let catchAllDetected = true;
+      let successCount = 0;
       for (const localPart of randomLocalParts) {
         const testEmail = `${localPart}@${domain}`;
         const testResult = await performSmtpVerification(testEmail, smtpHost);
-        // If any random address is rejected (550), it's NOT a catch-all
-        if (testResult.mailboxExists === false) {
-          catchAllDetected = false;
-          break;
-        }
-        // If we get an error or greylist, we can't be sure, so we stay null or keep checking
-        if (testResult.mailboxExists === null) {
-           catchAllDetected = false; // If we can't verify random addresses, don't claim catch-all
-           break;
+        if (testResult.mailboxExists) {
+          successCount++;
         }
       }
       
-      catchAll = catchAllDetected;
+      catchAll = successCount === randomLocalParts.length;
     }
 
     res.json({
