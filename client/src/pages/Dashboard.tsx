@@ -202,14 +202,16 @@ export default function Dashboard() {
                       <TableRow>
                         <TableHead>Date</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>Progress</TableHead>
-                        <TableHead>Total Emails</TableHead>
+                        <TableHead>Total</TableHead>
+                        <TableHead>Deliverable</TableHead>
+                        <TableHead>Undeliverable</TableHead>
+                        <TableHead>Unknown</TableHead>
                         <TableHead className="text-right">Action</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {jobs.map((job) => (
-                        <TableRow key={job.id}>
+                        <TableRow key={job.id} data-testid={`row-job-${job.id}`}>
                           <TableCell className="font-medium">
                             {format(new Date(job.createdAt), "MMM d, yyyy")}
                           </TableCell>
@@ -226,12 +228,31 @@ export default function Dashboard() {
                               {job.status}
                             </Badge>
                           </TableCell>
-                          <TableCell>
-                            {job.status === "completed"
-                              ? "100%"
-                              : `${Math.round((job.processed / job.totalEmails) * 100)}%`}
-                          </TableCell>
                           <TableCell>{job.totalEmails}</TableCell>
+                          <TableCell>
+                            <span className="text-green-600 font-medium">
+                              {job.deliverableYes || 0}
+                              <span className="text-xs text-muted-foreground ml-1">
+                                ({job.totalEmails > 0 ? Math.round(((job.deliverableYes || 0) / job.totalEmails) * 100) : 0}%)
+                              </span>
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-red-600 font-medium">
+                              {job.deliverableNo || 0}
+                              <span className="text-xs text-muted-foreground ml-1">
+                                ({job.totalEmails > 0 ? Math.round(((job.deliverableNo || 0) / job.totalEmails) * 100) : 0}%)
+                              </span>
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <span className="text-yellow-600 font-medium">
+                              {job.deliverableMaybe || 0}
+                              <span className="text-xs text-muted-foreground ml-1">
+                                ({job.totalEmails > 0 ? Math.round(((job.deliverableMaybe || 0) / job.totalEmails) * 100) : 0}%)
+                              </span>
+                            </span>
+                          </TableCell>
                           <TableCell className="text-right">
                             {job.resultUrl && (
                               <Button variant="ghost" size="sm" asChild>

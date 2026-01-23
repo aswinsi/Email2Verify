@@ -27,6 +27,9 @@ export default function BulkVerify() {
     totalEmails: number;
     processed: number;
     resultUrl?: string;
+    deliverableYes: number;
+    deliverableNo: number;
+    deliverableMaybe: number;
   }>({
     queryKey: ['/api/verify/bulk', activeJobId],
     enabled: !!activeJobId,
@@ -165,16 +168,50 @@ export default function BulkVerify() {
                     <Progress value={(jobStatus.processed / jobStatus.totalEmails) * 100} className="h-2" />
                     
                     {jobStatus.status === 'completed' && (
-                      <div className="flex items-center justify-between pt-2">
+                      <div className="space-y-4 pt-2">
                         <div className="flex items-center text-green-600 text-sm font-medium">
                           <CheckCircle2 className="h-4 w-4 mr-2" />
                           Verification complete
                         </div>
-                        <Button asChild size="sm" variant="default" className="gap-2">
-                          <a href={jobStatus.resultUrl || "#"} download={`results_${activeJobId}.csv`}>
-                            <Download className="h-4 w-4" /> Download Results
-                          </a>
-                        </Button>
+                        
+                        {/* Deliverability Stats Visualization */}
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3 text-center">
+                            <div className="text-2xl font-bold text-green-600" data-testid="stat-yes-count">
+                              {jobStatus.deliverableYes}
+                            </div>
+                            <div className="text-xs text-muted-foreground">Deliverable</div>
+                            <div className="text-sm font-medium text-green-600" data-testid="stat-yes-percent">
+                              {jobStatus.totalEmails > 0 ? Math.round((jobStatus.deliverableYes / jobStatus.totalEmails) * 100) : 0}%
+                            </div>
+                          </div>
+                          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-center">
+                            <div className="text-2xl font-bold text-red-600" data-testid="stat-no-count">
+                              {jobStatus.deliverableNo}
+                            </div>
+                            <div className="text-xs text-muted-foreground">Undeliverable</div>
+                            <div className="text-sm font-medium text-red-600" data-testid="stat-no-percent">
+                              {jobStatus.totalEmails > 0 ? Math.round((jobStatus.deliverableNo / jobStatus.totalEmails) * 100) : 0}%
+                            </div>
+                          </div>
+                          <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-3 text-center">
+                            <div className="text-2xl font-bold text-yellow-600" data-testid="stat-maybe-count">
+                              {jobStatus.deliverableMaybe}
+                            </div>
+                            <div className="text-xs text-muted-foreground">Unknown</div>
+                            <div className="text-sm font-medium text-yellow-600" data-testid="stat-maybe-percent">
+                              {jobStatus.totalEmails > 0 ? Math.round((jobStatus.deliverableMaybe / jobStatus.totalEmails) * 100) : 0}%
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end">
+                          <Button asChild size="sm" variant="default" className="gap-2">
+                            <a href={jobStatus.resultUrl || "#"} download={`results_${activeJobId}.csv`}>
+                              <Download className="h-4 w-4" /> Download Results
+                            </a>
+                          </Button>
+                        </div>
                       </div>
                     )}
 

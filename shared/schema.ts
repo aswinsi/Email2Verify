@@ -38,7 +38,10 @@ export const bulkJobs = pgTable("bulk_jobs", {
   processed: integer("processed").default(0).notNull(),
   status: text("status").notNull(), // pending, processing, completed, failed
   resultUrl: text("result_url"),
-  csvData: text("csv_data"), // ADD THIS LINE
+  csvData: text("csv_data"),
+  deliverableYes: integer("deliverable_yes").default(0).notNull(),
+  deliverableNo: integer("deliverable_no").default(0).notNull(),
+  deliverableMaybe: integer("deliverable_maybe").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -47,6 +50,12 @@ export const apiUsage = pgTable("api_usage", {
   userId: integer("user_id").references(() => users.id),
   endpoint: text("endpoint").notNull(),
   creditsUsed: integer("credits_used").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const disposableDomains = pgTable("disposable_domains", {
+  id: serial("id").primaryKey(),
+  domain: text("domain").unique().notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -64,3 +73,4 @@ export type User = typeof users.$inferSelect;
 export type Verification = typeof verifications.$inferSelect;
 export type BulkJob = typeof bulkJobs.$inferSelect;
 export type ApiUsage = typeof apiUsage.$inferSelect;
+export type DisposableDomain = typeof disposableDomains.$inferSelect;

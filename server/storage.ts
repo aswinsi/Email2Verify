@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 import {
-  users, verifications, bulkJobs, apiUsage,
+  users, verifications, bulkJobs, apiUsage, disposableDomains,
   type User, type Verification, type BulkJob, type ApiUsage,
   type InsertUser, type InsertVerification, type InsertBulkJob
 } from "@shared/schema";
@@ -29,11 +29,14 @@ export interface IStorage {
   createBulkJob(job: InsertBulkJob): Promise<BulkJob>;
   getBulkJob(id: number): Promise<BulkJob | undefined>;
   getBulkJobsByUserId(userId: number): Promise<BulkJob[]>;
-  updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string): Promise<BulkJob>;
+  updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string, stats?: { deliverableYes?: number; deliverableNo?: number; deliverableMaybe?: number }): Promise<BulkJob>;
   getPendingBulkJobs(): Promise<BulkJob[]>;
 
   // API Usage
   logApiUsage(userId: number, endpoint: string, credits: number): Promise<ApiUsage>;
+  
+  // Disposable Domains
+  checkDisposableDomain(domain: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -147,10 +150,13 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(bulkJobs.createdAt));
   }
 
-  async updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string): Promise<BulkJob> {
+  async updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string, stats?: { deliverableYes?: number; deliverableNo?: number; deliverableMaybe?: number }): Promise<BulkJob> {
     const updates: Partial<BulkJob> = { status };
     if (processed !== undefined) updates.processed = processed;
     if (resultUrl !== undefined) updates.resultUrl = resultUrl;
+    if (stats?.deliverableYes !== undefined) updates.deliverableYes = stats.deliverableYes;
+    if (stats?.deliverableNo !== undefined) updates.deliverableNo = stats.deliverableNo;
+    if (stats?.deliverableMaybe !== undefined) updates.deliverableMaybe = stats.deliverableMaybe;
     
     const [job] = await db.update(bulkJobs)
       .set(updates)
@@ -168,6 +174,11 @@ export class DatabaseStorage implements IStorage {
       .values({ userId, endpoint, creditsUsed: credits })
       .returning();
     return usage;
+  }
+
+  async checkDisposableDomain(domain: string): Promise<boolean> {
+    const [result] = await db.select().from(disposableDomains).where(eq(disposableDomains.domain, domain));
+    return !!result;
   }
 }
 

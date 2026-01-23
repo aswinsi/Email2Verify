@@ -31,109 +31,10 @@ const resolveTxt = promisify(dns.resolveTxt);
 
 // --- Email Verification Logic ---
 
-const DISPOSABLE_DOMAINS = new Set([
-  // Common disposable email providers
-  "mailinator.com", "yopmail.com", "tempmail.com", "guerrillamail.com", "10minutemail.com",
-  "throwaway.email", "temp-mail.org", "getnada.com", "maildrop.cc", "fakeinbox.com",
-  "trashmail.com", "sharklasers.com", "grr.la", "guerrillamailblock.com", "spam4.me",
-  "temporaryemail.net", "10minutemail.net", "discard.email", "discardmail.com", "emailondeck.com",
-  "mintemail.com", "mytemp.email", "spambox.us", "temp.email", "tempail.com",
-  "tempemail.net", "tempr.email", "throwawaymail.com", "trashmail.ws", "wegwerfemail.de",
-  "burnermail.io", "mailnesia.com", "mailsac.com", "mohmal.com", "emkei.cf",
-  "fakemail.net", "anonymbox.com", "crazymailing.com", "mailcatch.com", "spamgourmet.com",
-  "anonbox.net", "sneakemail.com", "emailtemporario.com.br", "mailexpire.com", "meltmail.com",
-  "incognitomail.com", "deadaddress.com", "mailforspam.com", "spamfree24.org", "mailmoat.com",
-  "33mail.com", "rootfest.net", "spambog.com", "getairmail.com", "armyspy.com",
-  "cuvox.de", "dayrep.com", "einrot.com", "fleckens.hu", "gustr.com",
-  "jourrapide.com", "rhyta.com", "superrito.com", "teleworm.us", "guerrillamail.biz",
-  "guerrillamail.com", "guerrillamail.de", "guerrillamail.net", "guerrillamail.org", "mailtothis.com",
-  "alientechnology.com", "spamhereplease.com", "binkmail.com", "bobmail.info", "chammy.info",
-  "devnullmail.com", "letthemeatspam.com", "mailin8r.com", "mailinator.net", "mailinator2.com",
-  "notmailinator.com", "reallymymail.com", "reconmail.com", "safetymail.info", "sendspamhere.com",
-  "sogetthis.com", "spamherelots.com", "spamhereplease.com", "spamthisplease.com", "thisisnotmyrealemail.com",
-  "bccto.me", "chacuo.net", "disposableemailaddresses.com", "disposeamail.com", "dispostable.com",
-  "dodgeit.com", "dodgit.com", "dodgit.org", "donemail.ru", "e4ward.com",
-  "email60.com", "emailias.com", "emailinfive.com", "emailsensei.com", "emailthe.net",
-  "emailtmp.com", "emailwarden.com", "emz.net", "explodemail.com", "fakemailgenerator.com",
-  "fastacura.com", "fastchevy.com", "fastchrysler.com", "fastkawasaki.com", "fastmazda.com",
-  "fastmitsubishi.com", "fastnissan.com", "fastsubaru.com", "fastsuzuki.com", "fasttoyota.com",
-  "fastyamaha.com", "filzmail.com", "fizmail.com", "gawab.com", "getonemail.com",
-  "gishpuppy.com", "guerrillamail.info", "haltospam.com", "hidemail.de", "ieatspam.eu",
-  "ieatspam.info", "imails.info", "inboxalias.com", "inboxclean.com", "inboxclean.org",
-  "jetable.com", "jetable.fr.nf", "jetable.net", "jetable.org", "junk1e.com",
-  "kasmail.com", "kaspop.com", "keepmymail.com", "killmail.com", "killmail.net",
-  "koszmail.pl", "kurzepost.de", "lifebyfood.com", "link2mail.net", "litedrop.com",
-  "lol.ovpn.to", "lookugly.com", "lopl.co.cc", "lr78.com", "maboard.com",
-  "mail-temporaire.fr", "mail.by", "mail.mezimages.net", "mail2rss.org", "mailbidon.com",
-  "mailblocks.com", "mailbucket.org", "mailcat.biz", "mailcatch.com", "mailde.de",
-  "mailde.info", "maildx.com", "maileater.com", "mailexpire.com", "mailfreeonline.com",
-  "mailguard.me", "mailin8r.com", "mailinater.com", "mailinator.com", "mailinator.gq",
-  "mailinator.us", "mailinator2.com", "mailincubator.com", "mailme.gq", "mailme.ir",
-  "mailme.lv", "mailmetrash.com", "mailmoat.com", "mailms.com", "mailnator.com",
-  "mailnull.com", "mailorg.org", "mailpick.biz", "mailrock.biz", "mailscrap.com",
-  "mailshell.com", "mailsiphon.com", "mailslite.com", "mailtemp.info", "mailtome.de",
-  "mailtothis.com", "mailtrash.net", "mailtv.net", "mailtv.tv", "mailzilla.com",
-  "mailzilla.org", "mbx.cc", "mega.zik.dj", "meinspamschutz.de", "meltmail.com",
-  "messagebeamer.de", "mezimages.net", "ministry-of-silly-walks.de", "mintemail.com", "moburl.com",
-  "moncourrier.fr.nf", "monemail.fr.nf", "monmail.fr.nf", "msa.minsmail.com", "mt2009.com",
-  "mt2014.com", "mypartyclip.de", "myphantomemail.com", "myspaceinc.com", "myspaceinc.net",
-  "myspaceinc.org", "myspacepimpedup.com", "myspamless.com", "mytrashmail.com", "neomailbox.com",
-  "nepwk.com", "nervmich.net", "nervtmich.net", "netmails.com", "netmails.net",
-  "netzidiot.de", "neverbox.com", "no-spam.ws", "nobulk.com", "noclickemail.com",
-  "nogmailspam.info", "nomail.pw", "nomail.xl.cx", "nomail2me.com", "nomorespamemails.com",
-  "nospam.ze.tc", "nospam4.us", "nospamfor.us", "nospamthanks.info", "notmailinator.com",
-  "nowmymail.com", "nurfuerspam.de", "nus.edu.sg", "nwldx.com", "objectmail.com",
-  "obobbo.com", "oneoffemail.com", "onewaymail.com", "online.ms", "oopi.org",
-  "opayq.com", "ordinaryamerican.net", "otherinbox.com", "ovpn.to", "owlpic.com",
-  "pancakemail.com", "pimpedupmyspace.com", "pjjkp.com", "plexolan.de", "poczta.onet.pl",
-  "politikerclub.de", "poofy.org", "pookmail.com", "privacy.net", "privatdemail.net",
-  "proxymail.eu", "prtnx.com", "putthisinyourspamdatabase.com", "qq.com", "quickinbox.com",
-  "rcpt.at", "recode.me", "recursor.net", "regbypass.com", "regbypass.comsafe-mail.net",
-  "rejectmail.com", "rklips.com", "rmqkr.net", "rppkn.com", "rtrtr.com",
-  "s0ny.net", "safe-mail.net", "safersignup.de", "safetymail.info", "safetypost.de",
-  "sandelf.de", "saynotospams.com", "schafmail.de", "schrott-email.de", "secretemail.de",
-  "secure-mail.biz", "senseless-entertainment.com", "services391.com", "sharklasers.com", "shieldemail.com",
-  "shiftmail.com", "shitmail.me", "shitmail.org", "shitware.nl", "shortmail.net",
-  "sibmail.com", "skeefmail.com", "slaskpost.se", "slopsbox.com", "smellfear.com",
-  "snakemail.com", "sneakemail.com", "sneakmail.de", "snkmail.com", "sofimail.com",
-  "sofort-mail.de", "sogetthis.com", "soodonims.com", "spam.la", "spam.su",
-  "spam4.me", "spamavert.com", "spambob.com", "spambob.net", "spambob.org",
-  "spambog.com", "spambog.de", "spambog.ru", "spambox.info", "spambox.irishspringrealty.com",
-  "spambox.us", "spamcannon.com", "spamcannon.net", "spamcero.com", "spamcon.org",
-  "spamcorptastic.com", "spamcowboy.com", "spamcowboy.net", "spamcowboy.org", "spamday.com",
-  "spamex.com", "spamfree.eu", "spamfree24.com", "spamfree24.de", "spamfree24.eu",
-  "spamfree24.info", "spamfree24.net", "spamfree24.org", "spamgoes.in", "spamgourmet.com",
-  "spamgourmet.net", "spamgourmet.org", "spamherelots.com", "spamhereplease.com", "spamhole.com",
-  "spamify.com", "spaminator.de", "spamkill.info", "spaml.com", "spaml.de",
-  "spammotel.com", "spamobox.com", "spamoff.de", "spamslicer.com", "spamspot.com",
-  "spamthis.co.uk", "spamthisplease.com", "spamtrail.com", "spamtroll.net", "speed.1s.fr",
-  "spoofmail.de", "stuffmail.de", "super-auswahl.de", "supergreatmail.com", "supermailer.jp",
-  "superrito.com", "superstachel.de", "suremail.info", "talkinator.com", "teewars.org",
-  "teleworm.com", "teleworm.us", "temp-mail.org", "temp-mail.ru", "tempe-mail.com",
-  "tempemail.biz", "tempemail.co.za", "tempemail.com", "tempemail.net", "tempinbox.co.uk",
-  "tempinbox.com", "tempmail.eu", "tempmaildemo.com", "tempmailer.com", "tempmailer.de",
-  "tempomail.fr", "temporarily.de", "temporarioemail.com.br", "temporaryemail.net", "temporaryemail.us",
-  "temporaryforwarding.com", "temporaryinbox.com", "temporarymailaddress.com", "tempthe.net", "thanksnospam.info",
-  "thankyou2010.com", "thecloudindex.com", "thisisnotmyrealemail.com", "thismail.net", "throwawayemailaddress.com",
-  "tilien.com", "tittbit.in", "tizi.com", "tmailinator.com", "toomail.biz",
-  "topranklist.de", "tradermail.info", "trash-amil.com", "trash-mail.at", "trash-mail.com",
-  "trash-mail.de", "trash2009.com", "trash2010.com", "trash2011.com", "trashdevil.com",
-  "trashdevil.de", "trashemail.de", "trashmail.at", "trashmail.com", "trashmail.de",
-  "trashmail.me", "trashmail.net", "trashmail.org", "trashmail.ws", "trashmailer.com",
-  "trashymail.com", "trashymail.net", "trbvm.com", "trialmail.de", "trillianpro.com",
-  "tryalert.com", "turual.com", "twinmail.de", "tyldd.com", "uggsrock.com",
-  "umail.net", "upliftnow.com", "uplipht.com", "uroid.com", "us.af",
-  "venompen.com", "veryrealemail.com", "viditag.com", "viewcastmedia.com", "viewcastmedia.net",
-  "viewcastmedia.org", "webm4il.info", "wegwerfadresse.de", "wegwerfemail.com", "wegwerfemail.de",
-  "wegwerfmail.de", "wegwerfmail.net", "wegwerfmail.org", "wetrainbayarea.com", "wetrainbayarea.org",
-  "wh4f.org", "whyspam.me", "willhackforfood.biz", "willselfdestruct.com", "winemaven.info",
-  "wronghead.com", "wuzup.net", "wuzupmail.net", "www.e4ward.com", "www.mailinator.com",
-  "wwwnew.eu", "x.ip6.li", "xagloo.com", "xemaps.com", "xents.com",
-  "xmaily.com", "xoxy.net", "yep.it", "yogamaven.com", "yopmail.com",
-  "yopmail.fr", "yopmail.net", "yourdomain.com", "yuurok.com", "z1p.biz",
-  "za.com", "zehnminuten.de", "zehnminutenmail.de", "zippymail.info", "zoemail.com",
-  "zomg.info"
-]);
+async function isDisposableDomain(domain: string): Promise<boolean> {
+  const result = await storage.checkDisposableDomain(domain.toLowerCase());
+  return result;
+}
 
 async function getDomainAge(domain: string): Promise<number | null> {
   try {
@@ -172,8 +73,8 @@ async function verifyEmail(email: string) {
   results.syntax = emailRegex.test(email);
   if (!results.syntax) return { ...results, mailboxExists: false, deliverable: false };
 
-  // 2. Disposable check
-  results.disposable = DISPOSABLE_DOMAINS.has(domain.toLowerCase());
+  // 2. Disposable check (uses database of 72k+ domains)
+  results.disposable = await isDisposableDomain(domain);
   if (results.disposable) return { ...results, mailboxExists: false, deliverable: false };
 
   // 3. Domain/MX Records
@@ -384,6 +285,9 @@ function startJobProcessor() {
           
           const processEmails = emails.slice(0, maxEmails);
           const results: any[] = [];
+          let deliverableYes = 0;
+          let deliverableNo = 0;
+          let deliverableMaybe = 0;
 
           // Process each email
           for (let i = 0; i < processEmails.length; i++) {
@@ -405,6 +309,15 @@ function startJobProcessor() {
                 mxRecords: verificationResult.mxRecords.join('; '),
                 domainAge: verificationResult.domainAge || 'N/A'
               });
+
+              // Track deliverability stats
+              if (verificationResult.deliverable === true) {
+                deliverableYes++;
+              } else if (verificationResult.deliverable === false) {
+                deliverableNo++;
+              } else {
+                deliverableMaybe++;
+              }
 
               // Save individual verification
               await storage.createVerification({
@@ -441,6 +354,7 @@ function startJobProcessor() {
                 mxRecords: '',
                 domainAge: 'N/A'
               });
+              deliverableNo++;
             }
           }
 
@@ -461,7 +375,8 @@ function startJobProcessor() {
             job.id,
             "completed",
             job.totalEmails,
-            resultUrl
+            resultUrl,
+            { deliverableYes, deliverableNo, deliverableMaybe }
           );
 
           // Deduct credits
