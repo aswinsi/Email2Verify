@@ -514,6 +514,7 @@ export async function registerRoutes(
           mx: !!result.mx,
           smtp: !!result.smtp,
           mailboxExists: result.mailboxExists,
+          catchAll: result.catchAll,
         },
         score: 0,
       } as any);
@@ -532,6 +533,7 @@ export async function registerRoutes(
         email,
         deliverable: result.deliverable,
         mailboxExists: result.mailboxExists,
+        catchAll: result.catchAll,
         checks: {
           syntax: result.syntax,
           disposable: result.disposable,
@@ -539,6 +541,7 @@ export async function registerRoutes(
           mx: result.mx,
           smtp: result.smtp,
           mailboxExists: result.mailboxExists,
+          catchAll: result.catchAll,
         },
         mxRecords: result.mxRecords,
         smtpProvider: result.smtpProvider,
