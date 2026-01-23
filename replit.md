@@ -38,10 +38,20 @@ Preferred communication style: Simple, everyday language.
 ### Email Verification Engine
 Multi-layer verification approach:
 1. Syntax validation (regex pattern matching)
-2. Disposable domain detection (hardcoded blocklist + database table)
+2. Disposable domain detection (72,000+ domains stored in `disposable_domains` database table, updatable via `scripts/import_domains.cjs`)
 3. DNS checks (domain A record, MX records, SPF records)
 4. SMTP verification (via external microservice or direct connection)
 5. Mailbox existence check
+
+### Bulk Job Stats
+Bulk verification jobs track deliverability statistics:
+- `deliverableYes`: Count of emails that passed all checks
+- `deliverableNo`: Count of emails that definitively failed (syntax, disposable, domain, MX, SMTP failures)
+- `deliverableMaybe`: Count of emails with uncertain status (SMTP greylisting only)
+
+Stats are displayed in:
+- Bulk Verification page: Visual cards near download button showing counts and percentages
+- Dashboard: Table columns showing Deliverable/Undeliverable/Unknown with counts and percentages
 
 ### SMTP Verification Architecture
 Port 25 (SMTP) is blocked in Replit's production environment. To enable mailbox verification in production:
