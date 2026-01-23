@@ -155,20 +155,24 @@ export default function Pricing() {
                 <CardFooter>
                   <Button
                     onClick={() => handleAction(plan.id)}
-                    disabled={isPending || plan.id === "free"}
+                    disabled={isPending || (plan.id === "free" && user?.tier !== "free")}
                     className={cn(
-                      "w-full font-semibold transition-all",
-                      "active:translate-x-[1px] active:translate-y-[2px]",
-                      isPending && "opacity-70 pointer-events-none",
-                      user?.tier === plan.id
-                        ? "bg-muted text-muted-foreground border border-border"
-                        : plan.buttonClass
+                       "w-full font-semibold transition-all",
+                       "active:translate-x-[1px] active:translate-y-[2px]",
+                       isPending && "opacity-70 pointer-events-none",
+                       user?.tier === plan.id
+                         ? "bg-muted text-muted-foreground border border-border"
+                         : plan.buttonClass
                     )}
                   >
                     {isPending && user?.tier !== plan.id ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : null}
-                    {user?.tier === plan.id ? "Current Plan" : plan.button}
+                    {user?.tier === plan.id 
+                      ? "Current Plan" 
+                      : plan.id === "free" 
+                        ? "Included" 
+                        : plan.button}
                   </Button>
                 </CardFooter>
 
