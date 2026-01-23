@@ -70,6 +70,7 @@ export const api = {
             mx: z.boolean(),
             smtp: z.boolean(),
             mailboxExists: z.boolean().nullable(),
+            catchAll: z.boolean().nullable().optional(),
           }),
           mxRecords: z.array(z.string()).optional(),
           smtpProvider: z.string().nullable().optional(), // ADDED

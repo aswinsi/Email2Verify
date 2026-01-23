@@ -17,7 +17,9 @@ import {
   AlertTriangle,
   Shield,
   Mail,
+  Info,
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -218,6 +220,21 @@ export function EmailChecker() {
                         <AlertTriangle className="h-5 w-5 text-yellow-500" />
                       )}
                     </div>
+
+                    {data.deliverable && (data as any).catchAll !== null && (
+                      <div className="flex items-center justify-between py-2 border-t border-border/50">
+                        <span className="text-sm font-medium text-muted-foreground">
+                          Catch-all Domain
+                        </span>
+                        <Badge variant="outline" className={cn(
+                          (data as any).catchAll 
+                            ? "bg-yellow-50 text-yellow-700 border-yellow-200" 
+                            : "bg-green-50 text-green-700 border-green-200"
+                        )}>
+                          {(data as any).catchAll ? "Yes" : "No"}
+                        </Badge>
+                      </div>
+                    )}
 
                     {data.smtpProvider && (
                       <div className="flex items-center justify-between py-2 border-t border-border/50">
