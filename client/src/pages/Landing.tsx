@@ -186,7 +186,7 @@ export default function Landing() {
                 </ul>
 
                 <Button variant="outline" className="w-full" asChild>
-                  <Link href="/pricing">View all plans</Link>
+                  <Link href="/pricing">Start Verifying</Link>
                 </Button>
               </div>
 
@@ -222,7 +222,7 @@ export default function Landing() {
                 </ul>
 
                 <Button variant="secondary" className="w-full" asChild>
-                  <Link href="/pricing">Start Verifying</Link>
+                  <Link href="/pricing">View all plans</Link>
                 </Button>
               </div>
             </div>
@@ -231,6 +231,157 @@ export default function Landing() {
               No AI guesses. No hidden reselling of your data. Your lists stay
               private.
             </p>
+
+            <div className="container mx-auto text-left px-6 py-16">
+              <h1 className="text-4xl font-bold mb-8">
+                How Email2Verify Works
+              </h1>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  What Email Verification Means
+                </h2>
+                <p>
+                  Email verification is the process of validating an email
+                  address before you send to it. The goal is to reduce bounce
+                  rates, protect sender reputation, and improve campaign
+                  performance. Emails2Verify focuses on practical deliverability
+                  and real-world accuracy.
+                </p>
+              </section>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Step 1: Syntax Check
+                </h2>
+                <p>
+                  First, we validate the email format. This includes:
+                  <ul className="list-disc ml-6">
+                    <li>Valid characters</li>
+                    <li>Correct domain structure</li>
+                    <li>Proper placement of “@” and domain extensions</li>
+                  </ul>
+                </p>
+              </section>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Step 2: Domain & MX Check
+                </h2>
+                <p>
+                  We then verify the domain exists and has valid mail servers
+                  (MX records). If the domain has no MX records, the email is
+                  flagged as invalid.
+                </p>
+              </section>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Step 3: SMTP Verification
+                </h2>
+                <p>
+                  SMTP verification checks if the email server accepts the email
+                  address. We use safe handshake checks:
+                  <ul className="list-disc ml-6">
+                    <li>No emails are sent</li>
+                    <li>No message content is transmitted</li>
+                    <li>Only the server response is analyzed</li>
+                  </ul>
+                </p>
+              </section>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Step 4: Catch-All Detection
+                </h2>
+                <p>
+                  Some domains accept every email address (catch-all). If the
+                  server accepts all email handles or addresses, the domain is
+                  likely catch-all and is noted in the results for you.
+                </p>
+              </section>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Step 5: Risk Classification
+                </h2>
+                <p>
+                  We classify results into:
+                  <ul className="list-disc ml-6">
+                    <li>
+                      <strong>Deliverable:</strong> High probability of
+                      deliverability (includes catch-all domains, because
+                      technically they accept the email)
+                    </li>
+                    <li>
+                      <strong>Undeliverable:</strong> Disposable email, domain,
+                      MX or mailbox doesn't exist
+                    </li>
+                    <li>
+                      <strong>Unknown:</strong> Server didn’t provide a clear
+                      answer which might mean that the server is blocking
+                      verification. Though this is very rare.
+                    </li>
+                  </ul>
+                </p>
+              </section>
+
+              <section className="mb-12">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Why Verification Matters
+                </h2>
+                <p>
+                  Using an email verifier prevents bounces, improves
+                  deliverability, and protects your sender reputation. It also
+                  helps you maintain clean lists and improves conversion rates
+                  for marketing and sales outreach.
+                </p>
+              </section>
+
+              <section>
+                <h2 className="text-2xl font-semibold mb-6">
+                  Frequently Asked Questions
+                </h2>
+
+                <h3 className="text-xl font-semibold">
+                  What is email verification?
+                </h3>
+                <p>
+                  Email verification validates email addresses to ensure they
+                  are deliverable and safe to send to.
+                </p>
+
+                <h3 className="text-xl font-semibold">
+                  Do you send test emails?
+                </h3>
+                <p>
+                  No. We perform SMTP checks without sending any message
+                  content.
+                </p>
+
+                <h3 className="text-xl font-semibold">
+                  Why are some results “unknown”?
+                </h3>
+                <p>
+                  Some email servers block verification or respond ambiguously.
+                  Unknown results are clearly flagged so you can decide how to
+                  handle them.
+                </p>
+
+                <h3 className="text-xl font-semibold">
+                  What does “catch-all” mean?
+                </h3>
+                <p>
+                  Catch-all domains accept all email handles. This could mean
+                  that either there is a common mailbox for all the emails
+                  (mostly used by solo founders and some new start-ups) or the
+                  company wants to accept all the emails (which may end up in
+                  junk and unread). Some marketers avoid sending to them to keep
+                  conversion metrics clean, while others still use them for lead
+                  generation because the email does reach a common mailbox.
+                </p>
+              </section>
+            </div>
           </div>
         </section>
       </main>

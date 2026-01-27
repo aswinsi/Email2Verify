@@ -52,7 +52,7 @@ export function EmailChecker() {
   return (
     <div className="w-full max-w-xl mx-auto space-y-6">
       <Card className="glass-card overflow-hidden">
-        <CardHeader className="bg-primary/5 border-b border-primary/10">
+        <CardHeader className="bg-lime-300/50 border-b border-primary/10">
           <CardTitle className="flex items-center gap-2">
             <MailCheck className="h-5 w-5 text-primary" />
             Verify Email Address
@@ -103,7 +103,7 @@ export function EmailChecker() {
               {isPending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                "VERIFY"
+                "VERIFY NOW"
               )}
             </Button>
           </form>

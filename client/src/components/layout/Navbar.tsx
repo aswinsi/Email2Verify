@@ -76,7 +76,7 @@ export function Navbar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="text-sm font-medium">
-                  Resources
+                  Upgrade & Docs
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="mt-2">
