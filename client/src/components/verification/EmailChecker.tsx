@@ -112,10 +112,104 @@ export function EmailChecker() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-4 p-4 rounded-lg bg-destructive/10 text-destructive text-sm font-medium flex items-center gap-2"
+              className="mt-4"
             >
-              <AlertTriangle className="h-4 w-4" />
-              {error.message}
+              {/* Check if it's a rate limit error (429) */}
+              {error.message.includes("Daily limit") ||
+              error.message.includes("429") ? (
+                <div className="p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <h4 className="font-semibold mb-1">
+                        Daily Limit Reached
+                      </h4>
+                      <p className="text-sm mb-3">
+                        You've used all 5 free verifications today as a guest
+                        user.
+                      </p>
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() => (window.location.href = "/login")}
+                          className="bg-yellow-600 hover:bg-yellow-700"
+                        >
+                          Sign Up for Free
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => (window.location.href = "/dashboard")}
+                        >
+                          Login
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : error.message.includes("Insufficient credits") ||
+                error.message.includes("402") ? (
+                // Insufficient credits error (402)
+                <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-800">
+                  <div className="flex items-start gap-3">
+                    <XCircle className="h-5 w-5 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <h4 className="font-semibold mb-1">
+                        No Credits Remaining
+                      </h4>
+                      <p className="text-sm mb-3">
+                        You've used all your free credits. Upgrade to continue
+                        verifying emails.
+                      </p>
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          (window.location.href = "/dashboard?tab=upgrade")
+                        }
+                        className="bg-red-600 hover:bg-red-700"
+                      >
+                        Upgrade Now
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : error.message.includes("Invalid API key") ||
+                error.message.includes("401") ? (
+                // Unauthorized / Invalid API key (401)
+                <div className="p-4 rounded-lg bg-orange-50 border border-orange-200 text-orange-800">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <h4 className="font-semibold mb-1">
+                        Authentication Required
+                      </h4>
+                      <p className="text-sm mb-3">
+                        Please log in to verify emails.
+                      </p>
+                      <Button
+                        size="sm"
+                        onClick={() => (window.location.href = "/login")}
+                        className="bg-orange-600 hover:bg-orange-700"
+                      >
+                        Login
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                // Generic error
+                <div className="p-4 rounded-lg bg-destructive/10 text-destructive border border-destructive/20">
+                  <div className="flex items-start gap-3">
+                    <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <h4 className="font-semibold mb-1">
+                        Verification Failed
+                      </h4>
+                      <p className="text-sm">{error.message}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </motion.div>
           )}
         </CardContent>
@@ -152,7 +246,11 @@ export function EmailChecker() {
                       )}
                     </div>
                     <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
-                      {data.mailboxExists === null ? "MAYBE" : data.deliverable ? "YES" : "NO"}
+                      {data.mailboxExists === null
+                        ? "MAYBE"
+                        : data.deliverable
+                          ? "YES"
+                          : "NO"}
                     </span>
                     <span
                       className={cn(
@@ -164,7 +262,11 @@ export function EmailChecker() {
                             : "bg-red-100 text-red-700",
                       )}
                     >
-                      {data.mailboxExists === null ? "UNCONFIRMED" : data.deliverable ? "DELIVERABLE" : "UNDELIVERABLE"}
+                      {data.mailboxExists === null
+                        ? "UNCONFIRMED"
+                        : data.deliverable
+                          ? "DELIVERABLE"
+                          : "UNDELIVERABLE"}
                     </span>
                   </div>
 
@@ -177,8 +279,9 @@ export function EmailChecker() {
                       <div className="mb-4 p-3 rounded-md bg-yellow-50 border border-yellow-100 text-xs text-yellow-800 flex items-start gap-2">
                         <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                         <p>
-                          We were unable to perform mailbox verification for this particular email ID. 
-                          The mail server didn't provide a definitive response.
+                          We were unable to perform mailbox verification for
+                          this particular email ID. The mail server didn't
+                          provide a definitive response.
                         </p>
                       </div>
                     )}
@@ -221,20 +324,25 @@ export function EmailChecker() {
                       )}
                     </div>
 
-                    {data.deliverable && data.catchAll !== null && data.catchAll !== undefined && (
-                      <div className="flex items-center justify-between py-2 border-t border-border/50">
-                        <span className="text-sm font-medium text-muted-foreground">
-                          Catch-all Domain
-                        </span>
-                        <Badge variant="outline" className={cn(
-                          data.catchAll 
-                            ? "bg-yellow-50 text-yellow-700 border-yellow-200" 
-                            : "bg-green-50 text-green-700 border-green-200"
-                        )}>
-                          {data.catchAll ? "Yes" : "No"}
-                        </Badge>
-                      </div>
-                    )}
+                    {data.deliverable &&
+                      data.catchAll !== null &&
+                      data.catchAll !== undefined && (
+                        <div className="flex items-center justify-between py-2 border-t border-border/50">
+                          <span className="text-sm font-medium text-muted-foreground">
+                            Catch-all Domain
+                          </span>
+                          <Badge
+                            variant="outline"
+                            className={cn(
+                              data.catchAll
+                                ? "bg-yellow-50 text-yellow-700 border-yellow-200"
+                                : "bg-green-50 text-green-700 border-green-200",
+                            )}
+                          >
+                            {data.catchAll ? "Yes" : "No"}
+                          </Badge>
+                        </div>
+                      )}
 
                     {data.smtpProvider && (
                       <div className="flex items-center justify-between py-2 border-t border-border/50">

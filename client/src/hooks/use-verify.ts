@@ -17,7 +17,13 @@ export function useSingleVerify() {
 
       if (!res.ok) {
         if (res.status === 402) throw new Error("Insufficient credits");
-        if (res.status === 401) throw new Error("Please log in to verify emails");
+        if (res.status === 401)
+          throw new Error("Please log in to verify emails");
+        if (res.status === 429)
+          throw new Error(
+            "Daily limit reached. Please sign up for unlimited access.",
+          );
+
         throw new Error("Verification failed");
       }
 
@@ -85,8 +91,8 @@ export function useBulkJob(id: number) {
     // Poll every 5 seconds if status is processing
     refetchInterval: (query) => {
       const data = query.state.data as any;
-      return data?.status === "processing" || data?.status === "pending" 
-        ? 5000 
+      return data?.status === "processing" || data?.status === "pending"
+        ? 5000
         : false;
     },
   });
