@@ -13,10 +13,21 @@ const dodoClient = new DodoPayments({
   bearerToken: process.env.DODO_PAYMENTS_API_KEY,
 });
 
-const DODO_PRODUCT_IDS: Record<string, { productId: string; tier: string; bulkLimit: number }> = {
-  starter: { productId: "pdt_0NWmcZBsliFbLflIUgX12", tier: "starter", bulkLimit: 100 },
+const DODO_PRODUCT_IDS: Record<
+  string,
+  { productId: string; tier: string; bulkLimit: number }
+> = {
+  starter: {
+    productId: "pdt_0NWmcZBsliFbLflIUgX12",
+    tier: "starter",
+    bulkLimit: 100,
+  },
   pro: { productId: "pdt_0NWmciEo68YL1CoDJso7y", tier: "pro", bulkLimit: 1000 },
-  ultra: { productId: "pdt_0NWmd1WjJFUPcJ6Hyqfap", tier: "ultra", bulkLimit: 10000 },
+  ultra: {
+    productId: "pdt_0NWmd1WjJFUPcJ6Hyqfap",
+    tier: "ultra",
+    bulkLimit: 10000,
+  },
 };
 
 function getTierFromProductId(productId: string): string | null {
@@ -72,11 +83,13 @@ async function verifyEmail(email: string) {
   // 1. Syntax validation
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   results.syntax = emailRegex.test(email);
-  if (!results.syntax) return { ...results, mailboxExists: false, deliverable: false };
+  if (!results.syntax)
+    return { ...results, mailboxExists: false, deliverable: false };
 
   // 2. Disposable check (uses database of 72k+ domains)
   results.disposable = await isDisposableDomain(domain);
-  if (results.disposable) return { ...results, mailboxExists: false, deliverable: false };
+  if (results.disposable)
+    return { ...results, mailboxExists: false, deliverable: false };
 
   // 3. Domain/MX Records
   try {
@@ -86,32 +99,52 @@ async function verifyEmail(email: string) {
       results.mx = true;
       results.mxRecords = mxRecords
         .sort((a, b) => a.priority - b.priority)
-        .map(record => record.exchange);
+        .map((record) => record.exchange);
 
       // Determine SMTP provider from MX records
       const primaryMx = results.mxRecords[0].toLowerCase();
-      if (primaryMx.includes('google') || primaryMx.includes('gmail')) {
-        results.smtpProvider = 'Google Workspace / Gmail';
-      } else if (primaryMx.includes('outlook') || primaryMx.includes('microsoft')) {
-        results.smtpProvider = 'Microsoft 365 / Outlook';
-      } else if (primaryMx.includes('yahoo')) {
-        results.smtpProvider = 'Yahoo Mail';
-      } else if (primaryMx.includes('protonmail') || primaryMx.includes('proton')) {
-        results.smtpProvider = 'ProtonMail';
-      } else if (primaryMx.includes('zoho')) {
-        results.smtpProvider = 'Zoho Mail';
-      } else if (primaryMx.includes('icloud') || primaryMx.includes('apple')) {
-        results.smtpProvider = 'iCloud Mail';
+      if (primaryMx.includes("google") || primaryMx.includes("gmail")) {
+        results.smtpProvider = "Google Workspace / Gmail";
+      } else if (
+        primaryMx.includes("outlook") ||
+        primaryMx.includes("microsoft")
+      ) {
+        results.smtpProvider = "Microsoft 365 / Outlook";
+      } else if (primaryMx.includes("yahoo")) {
+        results.smtpProvider = "Yahoo Mail";
+      } else if (
+        primaryMx.includes("protonmail") ||
+        primaryMx.includes("proton")
+      ) {
+        results.smtpProvider = "ProtonMail";
+      } else if (primaryMx.includes("zoho")) {
+        results.smtpProvider = "Zoho Mail";
+      } else if (primaryMx.includes("icloud") || primaryMx.includes("apple")) {
+        results.smtpProvider = "iCloud Mail";
       } else {
         results.smtpProvider = primaryMx;
       }
     } else {
       // MX records empty or not found
-      return { ...results, domain: false, mx: false, smtp: false, mailboxExists: false, deliverable: false };
+      return {
+        ...results,
+        domain: false,
+        mx: false,
+        smtp: false,
+        mailboxExists: false,
+        deliverable: false,
+      };
     }
   } catch (err) {
     // DNS resolution failed
-    return { ...results, domain: false, mx: false, smtp: false, mailboxExists: false, deliverable: false };
+    return {
+      ...results,
+      domain: false,
+      mx: false,
+      smtp: false,
+      mailboxExists: false,
+      deliverable: false,
+    };
   }
 
   // 4. SMTP Check with Mailbox Probing
@@ -120,22 +153,22 @@ async function verifyEmail(email: string) {
   if (results.mx && results.mxRecords.length > 0) {
     const smtpServiceUrl = process.env.SMTP_SERVICE_URL;
     const smtpServiceSecret = process.env.SMTP_SERVICE_SECRET;
-    
+
     if (smtpServiceUrl) {
       // Use external SMTP verification service
       try {
         const response = await fetch(`${smtpServiceUrl}/verify`, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
-            ...(smtpServiceSecret ? { 'x-api-secret': smtpServiceSecret } : {}),
+            "Content-Type": "application/json",
+            ...(smtpServiceSecret ? { "x-api-secret": smtpServiceSecret } : {}),
           },
           body: JSON.stringify({ email }),
           signal: AbortSignal.timeout(20000),
         });
-        
+
         if (response.ok) {
-          const smtpResult = await response.json() as {
+          const smtpResult = (await response.json()) as {
             smtpConnected?: boolean;
             mailboxExists?: boolean | null;
             catchAll?: boolean | null;
@@ -143,20 +176,37 @@ async function verifyEmail(email: string) {
           results.smtp = smtpResult.smtpConnected ?? false;
           results.mailboxExists = smtpResult.mailboxExists ?? null;
           results.catchAll = smtpResult.catchAll ?? null;
-          
+
           // If SMTP connection failed, we consider it undeliverable
           if (!results.smtp) {
             return { ...results, mailboxExists: false, deliverable: false };
           }
-          
-          console.log(`External SMTP check for ${email}: connected=${results.smtp}, exists=${results.mailboxExists}`);
+
+          console.log(
+            `External SMTP check for ${email}: connected=${results.smtp}, exists=${results.mailboxExists}`,
+          );
         } else {
-          console.warn(`External SMTP service returned ${response.status}, failing`);
-          return { ...results, smtp: false, mailboxExists: false, deliverable: false };
+          console.warn(
+            `External SMTP service returned ${response.status}, failing`,
+          );
+          return {
+            ...results,
+            smtp: false,
+            mailboxExists: false,
+            deliverable: false,
+          };
         }
       } catch (err) {
-        console.warn(`External SMTP service error for ${email}, failing:`, (err as Error).message);
-        return { ...results, smtp: false, mailboxExists: false, deliverable: false };
+        console.warn(
+          `External SMTP service error for ${email}, failing:`,
+          (err as Error).message,
+        );
+        return {
+          ...results,
+          smtp: false,
+          mailboxExists: false,
+          deliverable: false,
+        };
       }
     } else {
       // Fallback: Direct SMTP verification (works in dev, blocked in prod on most platforms)
@@ -166,15 +216,15 @@ async function verifyEmail(email: string) {
           const socket = net.createConnection(25, smtpHost);
           const timeout = setTimeout(() => {
             socket.destroy();
-            reject(new Error('SMTP connection timeout'));
+            reject(new Error("SMTP connection timeout"));
           }, 10000);
 
           let step = 0;
           const send = (data: string) => {
-            if (!socket.destroyed) socket.write(data + '\r\n');
+            if (!socket.destroyed) socket.write(data + "\r\n");
           };
 
-          socket.on('data', (data) => {
+          socket.on("data", (data) => {
             const response = data.toString();
             const code = parseInt(response.substring(0, 3));
 
@@ -185,53 +235,66 @@ async function verifyEmail(email: string) {
               send(`MAIL FROM:<verify@email2verify.com>`);
               step = 2;
             } else if (step === 2 && code === 250) {
-              setTimeout(() => {
-                send(`RCPT TO:<${email}>`);
-                step = 3;
-              }, Math.random() * 1000 + 1000);
+              setTimeout(
+                () => {
+                  send(`RCPT TO:<${email}>`);
+                  step = 3;
+                },
+                Math.random() * 1000 + 1000,
+              );
             } else if (step === 3) {
               results.smtp = true;
-              if (code === 250 || code === 251 || response.includes('2.1.5')) {
+              if (code === 250 || code === 251 || response.includes("2.1.5")) {
                 results.mailboxExists = true;
-              } else if (code === 550 || code === 551 || code === 554 || response.includes('5.1.1')) {
+              } else if (
+                code === 550 ||
+                code === 551 ||
+                code === 554 ||
+                response.includes("5.1.1")
+              ) {
                 results.mailboxExists = false;
               } else if (code >= 400 && code < 500) {
                 console.log(`SMTP Greylist for ${email}: ${response}`);
                 results.mailboxExists = null;
               }
-              send('QUIT');
+              send("QUIT");
               socket.end();
               resolve(true);
             }
           });
 
-          socket.on('connect', () => {
+          socket.on("connect", () => {
             console.log(`SMTP Connected to ${smtpHost} for ${email}`);
             results.smtp = true;
           });
 
-          socket.on('error', (err) => {
-            console.error(`SMTP Error for ${email} at ${smtpHost}:`, err.message);
+          socket.on("error", (err) => {
+            console.error(
+              `SMTP Error for ${email} at ${smtpHost}:`,
+              err.message,
+            );
             results.smtp = false;
             clearTimeout(timeout);
             reject(err);
           });
 
-          socket.on('timeout', () => {
+          socket.on("timeout", () => {
             console.error(`SMTP Timeout for ${email} at ${smtpHost}`);
             results.smtp = false;
             socket.destroy();
-            reject(new Error('SMTP connection timeout'));
+            reject(new Error("SMTP connection timeout"));
           });
 
-          socket.on('end', () => {
+          socket.on("end", () => {
             clearTimeout(timeout);
             resolve(true);
           });
         });
       } catch (err) {
         // Network restrictions often block port 25 in cloud environments
-        console.warn(`Direct SMTP failed for ${email}: ${(err as Error).message}`);
+        console.warn(
+          `Direct SMTP failed for ${email}: ${(err as Error).message}`,
+        );
         results.smtp = false;
         results.mailboxExists = false;
         return { ...results, deliverable: false };
@@ -244,12 +307,13 @@ async function verifyEmail(email: string) {
 
   // Deliverable determination
   // Now includes mailbox existence check if available
-  const deliverable = results.syntax && 
-                     !results.disposable && 
-                     results.domain && 
-                     results.mx && 
-                     results.smtp && 
-                     (results.mailboxExists !== false);
+  const deliverable =
+    results.syntax &&
+    !results.disposable &&
+    results.domain &&
+    results.mx &&
+    results.smtp &&
+    results.mailboxExists !== false;
 
   return { ...results, deliverable, catchAll: results.catchAll };
 }
@@ -273,19 +337,23 @@ function startJobProcessor() {
           }
 
           // Parse CSV
-          const csvContent = Buffer.from(jobData.csvData, 'base64').toString('utf-8');
-          const lines = csvContent.split('\n').filter(line => line.trim());
-          const emails = lines.slice(1).filter(line => line.includes('@')); // Skip header
+          const csvContent = Buffer.from(jobData.csvData, "base64").toString(
+            "utf-8",
+          );
+          const lines = csvContent.split("\n").filter((line) => line.trim());
+          const emails = lines.slice(1).filter((line) => line.includes("@")); // Skip header
 
           // Enforce tier-based bulk limits
           let maxEmails = 10;
-          const user = jobData.userId ? await storage.getUser(jobData.userId) : null;
+          const user = jobData.userId
+            ? await storage.getUser(jobData.userId)
+            : null;
           if (user) {
-            if (user.tier === 'starter') maxEmails = 100;
-            else if (user.tier === 'pro') maxEmails = 1000;
-            else if (user.tier === 'ultra') maxEmails = 10000;
+            if (user.tier === "starter") maxEmails = 100;
+            else if (user.tier === "pro") maxEmails = 1000;
+            else if (user.tier === "ultra") maxEmails = 10000;
           }
-          
+
           const processEmails = emails.slice(0, maxEmails);
           const results: any[] = [];
           let deliverableYes = 0;
@@ -309,9 +377,9 @@ function startJobProcessor() {
                 domain: verificationResult.domain,
                 mx: verificationResult.mx,
                 smtp: verificationResult.smtp,
-                smtpProvider: verificationResult.smtpProvider || 'Unknown',
-                mxRecords: verificationResult.mxRecords.join('; '),
-                domainAge: verificationResult.domainAge || 'N/A'
+                smtpProvider: verificationResult.smtpProvider || "Unknown",
+                mxRecords: verificationResult.mxRecords.join("; "),
+                domainAge: verificationResult.domainAge || "N/A",
               });
 
               // Track deliverability stats
@@ -344,7 +412,7 @@ function startJobProcessor() {
               await storage.updateBulkJobStatus(job.id, "processing", i + 1);
 
               // Small delay to avoid overwhelming DNS/SMTP servers
-              await new Promise(r => setTimeout(r, 100));
+              await new Promise((r) => setTimeout(r, 100));
             } catch (err) {
               console.error(`Error verifying ${email}:`, err);
               results.push({
@@ -355,9 +423,9 @@ function startJobProcessor() {
                 domain: false,
                 mx: false,
                 smtp: false,
-                smtpProvider: 'Error',
-                mxRecords: '',
-                domainAge: 'N/A'
+                smtpProvider: "Error",
+                mxRecords: "",
+                domainAge: "N/A",
               });
               deliverableNo++;
             }
@@ -365,15 +433,16 @@ function startJobProcessor() {
 
           // Generate results CSV
           const resultsCsv = [
-            'Email,Deliverable,Mailbox Exists,Catch-all,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age',
-            ...results.map(r => 
-              `${r.email},${r.deliverable},${r.mailboxExists === null ? 'Unknown' : r.mailboxExists},${r.deliverable === false ? '-' : (r.catchAll === true ? 'Yes' : (r.catchAll === false ? 'No' : 'Unknown'))},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`
-            )
-          ].join('\n');
+            "Email,Deliverable,Mailbox Exists,Catch-all,Syntax,Disposable,Domain,MX,SMTP,SMTP Provider,MX Records,Domain Age",
+            ...results.map(
+              (r) =>
+                `${r.email},${r.deliverable},${r.mailboxExists === null ? "Unknown" : r.mailboxExists},${r.deliverable === false ? "-" : r.catchAll === true ? "Yes" : r.catchAll === false ? "No" : "Unknown"},${r.syntax},${!r.disposable},${r.domain},${r.mx},${r.smtp},${r.smtpProvider},"${r.mxRecords}",${r.domainAge}`,
+            ),
+          ].join("\n");
 
           // For MVP, store as base64 in database
           // In production, upload to S3/cloud storage
-          const resultsBase64 = Buffer.from(resultsCsv).toString('base64');
+          const resultsBase64 = Buffer.from(resultsCsv).toString("base64");
           const resultUrl = `data:text/csv;base64,${resultsBase64}`;
 
           await storage.updateBulkJobStatus(
@@ -381,14 +450,17 @@ function startJobProcessor() {
             "completed",
             job.totalEmails,
             resultUrl,
-            { deliverableYes, deliverableNo, deliverableMaybe }
+            { deliverableYes, deliverableNo, deliverableMaybe },
           );
 
           // Deduct credits
           if (jobData.userId) {
             const user = await storage.getUser(jobData.userId);
-            if (user && typeof user.credits === 'number') {
-              await storage.updateUserCredits(user.id, (user.credits as number) - job.totalEmails);
+            if (user && typeof user.credits === "number") {
+              await storage.updateUserCredits(
+                user.id,
+                (user.credits as number) - job.totalEmails,
+              );
             }
           }
 
@@ -415,7 +487,7 @@ export async function registerRoutes(
   app.post(api.auth.login.path, async (req, res) => {
     try {
       const { idToken, email } = api.auth.login.input.parse(req.body);
-      
+
       let user = await storage.getUserByEmail(email);
       if (!user) {
         const firebaseUid = "mock_" + crypto.randomBytes(8).toString("hex");
@@ -427,7 +499,7 @@ export async function registerRoutes(
           apiKey,
         } as any);
       }
-      
+
       // Set session
       (req.session as any).userId = user.id;
       res.json(user);
@@ -458,12 +530,27 @@ export async function registerRoutes(
   });
 
   app.post(api.auth.apiKey.path, async (req, res) => {
-    // Generate new key
-    // Need user context. Mocking user 1 for now if no auth middleware
-    const userId = (req.session as any).userId || 1; 
-    const apiKey = "sk_" + crypto.randomBytes(16).toString("hex");
-    await storage.updateUserApiKey(userId, apiKey);
-    res.json({ apiKey });
+    try {
+      const userId = (req.session as any).userId;
+
+      if (!userId) {
+        return res
+          .status(401)
+          .json({ message: "Unauthorized - Please log in first" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+
+      const apiKey = "sk_" + crypto.randomBytes(16).toString("hex");
+      await storage.updateUserApiKey(userId, apiKey);
+      res.json({ apiKey });
+    } catch (err) {
+      console.error("API key generation error:", err);
+      res.status(500).json({ message: "Failed to generate API key" });
+    }
   });
 
   // Verify Single
@@ -521,7 +608,7 @@ export async function registerRoutes(
 
       // Deduct credit only for logged in users
       let creditsRemainingValue = 0;
-      if (!isGuest && user && typeof user.credits === 'number') {
+      if (!isGuest && user && typeof user.credits === "number") {
         const updatedUser = await storage.updateUserCredits(
           user.id,
           user.credits - 1,
@@ -546,7 +633,7 @@ export async function registerRoutes(
         mxRecords: result.mxRecords,
         smtpProvider: result.smtpProvider,
         domainAge: result.domainAge,
-        creditsRemaining: isGuest ? (user ? user.credits : 0) : creditsRemainingValue,
+        creditsRemaining: isGuest ? 999999 : creditsRemainingValue,
       });
     } catch (err) {
       console.error("Single verify endpoint error:", err);
@@ -585,22 +672,30 @@ export async function registerRoutes(
       if (!user) return res.status(401).json({ message: "Unauthorized" });
       const userId = user.id;
 
-      const csvContent = Buffer.from(csvBase64, 'base64').toString('utf-8');
-      const emailCount = csvContent.split('\n').filter(line => line.trim().includes('@')).length;
+      const csvContent = Buffer.from(csvBase64, "base64").toString("utf-8");
+      const emailCount = csvContent
+        .split("\n")
+        .filter((line) => line.trim().includes("@")).length;
 
       let maxEmails = 10;
-      if (user.tier === 'starter') maxEmails = 100;
-      else if (user.tier === 'pro') maxEmails = 1000;
-      else if (user.tier === 'ultra') maxEmails = 10000;
+      if (user.tier === "starter") maxEmails = 100;
+      else if (user.tier === "pro") maxEmails = 1000;
+      else if (user.tier === "ultra") maxEmails = 10000;
 
       if (emailCount > maxEmails) {
-        return res.status(403).json({ 
-          message: `${user.tier.charAt(0).toUpperCase() + user.tier.slice(1)} tier is limited to ${maxEmails} emails per bulk job. Please upgrade for more.` 
+        return res.status(403).json({
+          message: `${user.tier.charAt(0).toUpperCase() + user.tier.slice(1)} tier is limited to ${maxEmails} emails per bulk job. Please upgrade for more.`,
         });
       }
 
-      if (user.credits !== null && user.credits < emailCount && user.tier === 'free') {
-        return res.status(402).json({ message: "Insufficient credits for this bulk job" });
+      if (
+        user.credits !== null &&
+        user.credits < emailCount &&
+        user.tier === "free"
+      ) {
+        return res
+          .status(402)
+          .json({ message: "Insufficient credits for this bulk job" });
       }
 
       // Create Job with CSV data stored
@@ -634,7 +729,9 @@ export async function registerRoutes(
     try {
       if (!process.env.DODO_PAYMENTS_API_KEY) {
         console.error("DODO_PAYMENTS_API_KEY not configured");
-        return res.status(500).json({ message: "Payment system not configured" });
+        return res
+          .status(500)
+          .json({ message: "Payment system not configured" });
       }
 
       const userId = (req.session as any).userId;
@@ -658,9 +755,7 @@ export async function registerRoutes(
       const returnUrl = `${protocol}://${host}/dashboard?payment=success`;
 
       const session = await dodoClient.checkoutSessions.create({
-        product_cart: [
-          { product_id: productConfig.productId, quantity: 1 }
-        ],
+        product_cart: [{ product_id: productConfig.productId, quantity: 1 }],
         customer: {
           email: user.email,
           name: user.email.split("@")[0],
@@ -704,14 +799,14 @@ export async function registerRoutes(
       }
 
       const signedContent = `${webhookId}.${webhookTimestamp}.${rawBody.toString()}`;
-      
+
       let secretBytes: Buffer;
       if (webhookKey.startsWith("whsec_")) {
         secretBytes = Buffer.from(webhookKey.slice(6), "base64");
       } else {
         secretBytes = Buffer.from(webhookKey, "base64");
       }
-      
+
       const expectedSignature = crypto
         .createHmac("sha256", secretBytes)
         .update(signedContent)
@@ -726,14 +821,22 @@ export async function registerRoutes(
       });
 
       if (!isValid) {
-        console.error("Invalid webhook signature. Expected:", expectedSignature, "Got signatures:", signatures);
+        console.error(
+          "Invalid webhook signature. Expected:",
+          expectedSignature,
+          "Got signatures:",
+          signatures,
+        );
         return res.status(401).json({ message: "Invalid signature" });
       }
 
       const event = JSON.parse(rawBody.toString());
       console.log("Dodo webhook event received:", event.type, event);
 
-      if (event.type === "subscription.active" || event.type === "subscription.renewed") {
+      if (
+        event.type === "subscription.active" ||
+        event.type === "subscription.renewed"
+      ) {
         const subscription = event.data;
         const subscriptionId = subscription.subscription_id;
         const customerId = subscription.customer?.customer_id;
@@ -749,7 +852,7 @@ export async function registerRoutes(
         if (!user && customerId) {
           user = await storage.getUserByDodoCustomerId(customerId);
         }
-        
+
         if (!user && subscription.customer?.email) {
           user = await storage.getUserByEmail(subscription.customer.email);
         }
@@ -757,23 +860,37 @@ export async function registerRoutes(
         if (user) {
           const customerIdToStore = customerId || user.dodoCustomerId || null;
           if (customerIdToStore) {
-            await storage.updateUserDodoInfo(user.id, customerIdToStore, subscriptionId);
+            await storage.updateUserDodoInfo(
+              user.id,
+              customerIdToStore,
+              subscriptionId,
+            );
           } else if (subscriptionId) {
             await storage.updateUserDodoSubscriptionId(user.id, subscriptionId);
           }
           await storage.updateUserTier(user.id, tier);
-          console.log(`Updated user ${user.id} to tier ${tier} with subscription ${subscriptionId}`);
+          console.log(
+            `Updated user ${user.id} to tier ${tier} with subscription ${subscriptionId}`,
+          );
         } else {
-          console.error("Could not find user for subscription:", subscriptionId);
+          console.error(
+            "Could not find user for subscription:",
+            subscriptionId,
+          );
         }
-      } else if (event.type === "subscription.on_hold" || event.type === "subscription.failed") {
+      } else if (
+        event.type === "subscription.on_hold" ||
+        event.type === "subscription.failed"
+      ) {
         const subscription = event.data;
         const subscriptionId = subscription.subscription_id;
 
         const user = await storage.getUserByDodoSubscriptionId(subscriptionId);
         if (user) {
           await storage.updateUserTier(user.id, "free");
-          console.log(`Downgraded user ${user.id} to free due to ${event.type}`);
+          console.log(
+            `Downgraded user ${user.id} to free due to ${event.type}`,
+          );
         }
       } else if (event.type === "payment.succeeded") {
         console.log("Payment succeeded:", event.data?.payment_id);
