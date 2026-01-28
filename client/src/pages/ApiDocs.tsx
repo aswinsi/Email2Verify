@@ -40,10 +40,10 @@ export default function ApiDocs() {
                 <p className="text-muted-foreground leading-relaxed">
                   The Email2Verify API allows developers to verify email
                   addresses programmatically using our multi-layer verification
-                  engine. It is RESTful, returns JSON responses, and uses Bearer
-                  token authentication. This documentation shows how to call our
-                  API from terminal, server, or frontend (with proper CORS
-                  handling).
+                  engine. It is RESTful, returns JSON responses, and uses
+                  X-API-Key token authentication. This documentation shows how
+                  to call our API from terminal, server, or frontend (with
+                  proper CORS handling).
                 </p>
               </section>
 
@@ -54,8 +54,8 @@ export default function ApiDocs() {
                 </h2>
                 <p className="text-muted-foreground mb-4">
                   All requests must include your secret API key as a{" "}
-                  <strong>Bearer token</strong> in the Authorization header. You
-                  can manage API keys from the{" "}
+                  <strong>X-API-Key token</strong> in the header. You can manage
+                  API keys from the{" "}
                   <a href="/dashboard" className="text-primary hover:underline">
                     Dashboard
                   </a>
@@ -66,7 +66,7 @@ export default function ApiDocs() {
                   <CardContent className="p-4">
                     <pre className="text-sm font-mono whitespace-pre-wrap break-all">
                       {`# Example Header
-Authorization: Bearer sk_live_xxxxxxxxxxxxxxxxxxxx
+X-API-Key: sk_xxx
 Content-Type: application/json`}
                     </pre>
                   </CardContent>
@@ -218,7 +218,7 @@ Content-Type: application/json`}
                               <pre className="text-xs font-mono">
                                 {`# Curl
 curl -X POST https://email2verify.com/api/verify/single \\
-  -H "Authorization: Bearer sk_live_xxx" \\
+  -H "X-API-Key: sk_xxx" \\  
   -H "Content-Type: application/json" \\
   -d '{"email":"hello@example.com"}'`}
                               </pre>
@@ -228,7 +228,7 @@ curl -X POST https://email2verify.com/api/verify/single \\
 fetch("https://email2verify.com/api/verify/single", {
   method: "POST",
   headers: {
-    "Authorization": "Bearer sk_live_xxx",
+    "X-API-Key: sk_xxx",
     "Content-Type": "application/json"
   },
   body: JSON.stringify({ email: "hello@example.com" })
@@ -243,7 +243,7 @@ import requests
 
 res = requests.post(
     "https://email2verify.com/api/verify/single",
-    headers={"Authorization": "Bearer sk_live_xxx", "Content-Type": "application/json"},
+    headers={"X-API-Key: sk_xxx", "Content-Type": "application/json"},
     json={"email":"hello@example.com"}
 )
 print(res.json())`}
