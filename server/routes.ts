@@ -483,7 +483,7 @@ export async function registerRoutes(
         }
       }
 
-      // Guest access allowed for single check
+      // Guest access only if no session and no API key
       const isGuest = !user;
       const userId = user?.id || null;
 
