@@ -9,6 +9,41 @@ import net from "net";
 import crypto from "crypto";
 import DodoPayments from "dodopayments";
 
+// In-memory rate limiting for guests (resets on server restart)
+const guestRateLimits = new Map<string, { count: number; resetAt: number }>();
+
+function checkGuestRateLimit(ip: string): {
+  allowed: boolean;
+  remaining: number;
+} {
+  const now = Date.now();
+  const dailyLimit = 5;
+
+  let record = guestRateLimits.get(ip);
+
+  // Reset if past 24 hours
+  if (!record || now > record.resetAt) {
+    record = {
+      count: 0,
+      resetAt: now + 24 * 60 * 60 * 1000, // 24 hours from now
+    };
+    guestRateLimits.set(ip, record);
+  }
+
+  if (record.count >= dailyLimit) {
+    return { allowed: false, remaining: 0 };
+  }
+
+  return { allowed: true, remaining: dailyLimit - record.count };
+}
+
+function incrementGuestUsage(ip: string): void {
+  const record = guestRateLimits.get(ip);
+  if (record) {
+    record.count++;
+  }
+}
+
 const dodoClient = new DodoPayments({
   bearerToken: process.env.DODO_PAYMENTS_API_KEY,
 });
@@ -554,6 +589,7 @@ export async function registerRoutes(
   });
 
   // Verify Single
+  // Verify Single
   app.post(api.verify.single.path, async (req, res) => {
     try {
       const { email } = api.verify.single.input.parse(req.body);
@@ -567,15 +603,47 @@ export async function registerRoutes(
         const apiKey = req.headers["x-api-key"] as string;
         if (apiKey) {
           user = await storage.getUserByApiKey(apiKey);
+          if (!user) {
+            return res.status(401).json({ message: "Invalid API key" });
+          }
         }
       }
 
-      // Guest access only if no session and no API key
+      // Guest access with rate limiting
       const isGuest = !user;
       const userId = user?.id || null;
 
+      if (isGuest) {
+        // Get client IP (handles proxies/load balancers)
+        const ip =
+          (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+          (req.headers["x-real-ip"] as string) ||
+          req.socket.remoteAddress ||
+          "unknown";
+
+        const rateLimit = checkGuestRateLimit(ip);
+
+        if (!rateLimit.allowed) {
+          return res.status(429).json({
+            message:
+              "Daily limit reached (5 verifications per day for guests). Please sign up for unlimited access.",
+            dailyLimit: 5,
+            remaining: 0,
+          });
+        }
+
+        console.log(
+          `Guest request from IP ${ip}: ${rateLimit.remaining} remaining`,
+        );
+      }
+
+      // Check credits for authenticated users
       if (!isGuest && user && user.credits <= 0) {
-        return res.status(402).json({ message: "Insufficient credits" });
+        return res
+          .status(402)
+          .json({
+            message: "Insufficient credits. Please purchase more credits.",
+          });
       }
 
       // Verify with detailed error logging
@@ -606,9 +674,20 @@ export async function registerRoutes(
         score: 0,
       } as any);
 
-      // Deduct credit only for logged in users
+      // Deduct credit for authenticated users OR increment guest usage
       let creditsRemainingValue = 0;
-      if (!isGuest && user && typeof user.credits === "number") {
+      let guestRemaining = 0;
+
+      if (isGuest) {
+        const ip =
+          (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ||
+          (req.headers["x-real-ip"] as string) ||
+          req.socket.remoteAddress ||
+          "unknown";
+        incrementGuestUsage(ip);
+        const rateLimit = checkGuestRateLimit(ip);
+        guestRemaining = rateLimit.remaining;
+      } else if (user && typeof user.credits === "number") {
         const updatedUser = await storage.updateUserCredits(
           user.id,
           user.credits - 1,
@@ -633,7 +712,9 @@ export async function registerRoutes(
         mxRecords: result.mxRecords,
         smtpProvider: result.smtpProvider,
         domainAge: result.domainAge,
-        creditsRemaining: isGuest ? 999999 : creditsRemainingValue,
+        creditsRemaining: isGuest ? guestRemaining : creditsRemainingValue,
+        isGuest: isGuest,
+        ...(isGuest && { dailyLimit: 5 }), // Show limit to guests
       });
     } catch (err) {
       console.error("Single verify endpoint error:", err);
