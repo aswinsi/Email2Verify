@@ -546,7 +546,7 @@ export async function registerRoutes(
         mxRecords: result.mxRecords,
         smtpProvider: result.smtpProvider,
         domainAge: result.domainAge,
-        creditsRemaining: isGuest ? 999999 : creditsRemainingValue,
+        creditsRemaining: isGuest ? (user ? user.credits : 0) : creditsRemainingValue,
       });
     } catch (err) {
       console.error("Single verify endpoint error:", err);
