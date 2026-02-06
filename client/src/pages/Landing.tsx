@@ -303,7 +303,20 @@ export default function Landing() {
 
               <section className="mb-10">
                 <h2 className="text-2xl font-semibold mb-4">
-                  Step 5: Risk Classification
+                  Step 5: Disposable Email Detection
+                </h2>
+                <p>
+                  We check against a database of 112,000+ disposable emails.
+                  This is by far the most comprehensive disposable email
+                  database available on the internet. We also check for common
+                  disposable email patterns. Our model is updated daily to catch
+                  new disposable email domains.
+                </p>
+              </section>
+
+              <section className="mb-10">
+                <h2 className="text-2xl font-semibold mb-4">
+                  Step 6: Risk Classification
                 </h2>
                 <p>
                   We classify results into:

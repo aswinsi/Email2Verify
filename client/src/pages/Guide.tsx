@@ -134,6 +134,17 @@ export default function EmailVerificationGuide() {
             </div>
 
             <div>
+              <h3 className="font-semibold">Is disposable domain checked?</h3>
+              <p>
+                We check every email against a database of 112,000+ disposable
+                email domains. This is by far the most comprehensive disposable
+                email database available on the internet. We also check for
+                common disposable email patterns. Our model is updated daily to
+                catch new disposable email domains.
+              </p>
+            </div>
+
+            <div>
               <h3 className="font-semibold">
                 Can email verification guarantee inbox placement?
               </h3>

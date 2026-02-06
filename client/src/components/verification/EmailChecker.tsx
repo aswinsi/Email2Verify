@@ -345,11 +345,11 @@ export function EmailChecker() {
                       )}
 
                     {data.smtpProvider && (
-                      <div className="flex items-center justify-between py-2 border-t border-border/50">
-                        <span className="text-sm font-medium text-muted-foreground">
+                      <div className="flex items-start gap-2 py-2 border-t border-border/50">
+                        <span className="text-sm font-medium text-muted-foreground shrink-0">
                           SMTP Provider
                         </span>
-                        <span className="text-sm font-semibold text-foreground">
+                        <span className="text-sm font-semibold text-foreground break-all min-w-0 flex-1 text-right">
                           {data.smtpProvider}
                         </span>
                       </div>
@@ -371,6 +371,16 @@ export function EmailChecker() {
                 </div>
               </CardContent>
             </Card>
+            {data.catchAll && (
+              <div className="mt-4 p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800 flex items-start gap-3">
+                <Info className="h-5 w-5 shrink-0 mt-0.5" />
+                <p className="text-sm">
+                  Catch-all is YES: This means that the server receives from all
+                  email IDs in a unified inbox. Although the email may be
+                  deliverable, it may not be the right email ID to send to.
+                </p>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

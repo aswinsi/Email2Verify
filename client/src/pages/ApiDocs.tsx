@@ -27,7 +27,7 @@ export default function ApiDocs() {
                 <h1 className="text-4xl font-display font-bold">
                   Email2Verify API Documentation
                 </h1>
-                <p className="text-muted-foreground">Version 1.0 (Latest)</p>
+                <p className="text-muted-foreground">Version 1.4 (Latest)</p>
               </div>
             </div>
 
