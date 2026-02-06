@@ -72,28 +72,43 @@ export function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* Resources Dropdown */}
+            {/* ✅ Pricing (separate now) */}
+            <Link href="/pricing">
+              <Button
+                variant={location === "/pricing" ? "secondary" : "ghost"}
+                className="text-sm font-medium"
+              >
+                Pricing
+              </Button>
+            </Link>
+
+            {/* ✅ Docs dropdown */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="text-sm font-medium">
-                  Upgrade & Docs
+                  Resources
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="mt-2">
-                <Link href="/pricing">
-                  <DropdownMenuItem className="cursor-pointer bg-yellow-200">
-                    Pricing
-                  </DropdownMenuItem>
-                </Link>
+
+              <DropdownMenuContent align="start">
                 <Link href="/docs">
-                  <DropdownMenuItem className="cursor-pointer bg-blue-200">
-                    API Docs
-                  </DropdownMenuItem>
+                  <DropdownMenuItem>API Docs</DropdownMenuItem>
                 </Link>
                 <Link href="/how-it-works">
-                  <DropdownMenuItem className="cursor-pointer bg-lime-200">
-                    How it Works
-                  </DropdownMenuItem>
+                  <DropdownMenuItem>How It Works</DropdownMenuItem>
+                </Link>
+                <Link href="/contact">
+                  <DropdownMenuItem>Contact</DropdownMenuItem>
+                </Link>
+                <DropdownMenuSeparator />
+                <Link href="/terms">
+                  <DropdownMenuItem>Terms</DropdownMenuItem>
+                </Link>
+                <Link href="/about">
+                  <DropdownMenuItem>About</DropdownMenuItem>
+                </Link>
+                <Link href="/privacy">
+                  <DropdownMenuItem>Privacy</DropdownMenuItem>
                 </Link>
               </DropdownMenuContent>
             </DropdownMenu>
