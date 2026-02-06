@@ -38,7 +38,7 @@ export function Footer() {
             href="/contact"
             className="text-sm text-muted-foreground hover:text-foreground"
           >
-            Contact
+            Help
           </Link>
         </div>
       </div>
