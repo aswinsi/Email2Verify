@@ -1,9 +1,18 @@
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 import {
-  users, verifications, bulkJobs, apiUsage, disposableDomains,
-  type User, type Verification, type BulkJob, type ApiUsage,
-  type InsertUser, type InsertVerification, type InsertBulkJob
+  users,
+  verifications,
+  bulkJobs,
+  apiUsage,
+  disposableDomains,
+  type User,
+  type Verification,
+  type BulkJob,
+  type ApiUsage,
+  type InsertUser,
+  type InsertVerification,
+  type InsertBulkJob,
 } from "@shared/schema";
 
 export interface IStorage {
@@ -13,28 +22,54 @@ export interface IStorage {
   getUserByFirebaseUid(uid: string): Promise<User | undefined>;
   getUserByApiKey(apiKey: string): Promise<User | undefined>;
   getUserByDodoCustomerId(dodoCustomerId: string): Promise<User | undefined>;
-  getUserByDodoSubscriptionId(dodoSubscriptionId: string): Promise<User | undefined>;
+  getUserByDodoSubscriptionId(
+    dodoSubscriptionId: string,
+  ): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUserCredits(id: number, credits: number): Promise<User>;
   updateUserTier(id: number, tier: string): Promise<User>;
   updateUserApiKey(id: number, apiKey: string): Promise<User>;
-  updateUserDodoInfo(id: number, dodoCustomerId: string, dodoSubscriptionId?: string): Promise<User>;
-  updateUserDodoSubscriptionId(id: number, dodoSubscriptionId: string): Promise<User>;
+  updateUserDodoInfo(
+    id: number,
+    dodoCustomerId: string,
+    dodoSubscriptionId?: string,
+  ): Promise<User>;
+  updateUserDodoSubscriptionId(
+    id: number,
+    dodoSubscriptionId: string,
+  ): Promise<User>;
 
   // Verifications
   createVerification(verification: InsertVerification): Promise<Verification>;
-  getVerificationsByUserId(userId: number, limit?: number): Promise<Verification[]>;
+  getVerificationsByUserId(
+    userId: number,
+    limit?: number,
+  ): Promise<Verification[]>;
 
   // Bulk Jobs
   createBulkJob(job: InsertBulkJob): Promise<BulkJob>;
   getBulkJob(id: number): Promise<BulkJob | undefined>;
   getBulkJobsByUserId(userId: number): Promise<BulkJob[]>;
-  updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string, stats?: { deliverableYes?: number; deliverableNo?: number; deliverableMaybe?: number }): Promise<BulkJob>;
+  updateBulkJobStatus(
+    id: number,
+    status: string,
+    processed?: number,
+    resultUrl?: string,
+    stats?: {
+      deliverableYes?: number;
+      deliverableNo?: number;
+      deliverableMaybe?: number;
+    },
+  ): Promise<BulkJob>;
   getPendingBulkJobs(): Promise<BulkJob[]>;
 
   // API Usage
-  logApiUsage(userId: number, endpoint: string, credits: number): Promise<ApiUsage>;
-  
+  logApiUsage(
+    userId: number,
+    endpoint: string,
+    credits: number,
+  ): Promise<ApiUsage>;
+
   // Disposable Domains
   checkDisposableDomain(domain: string): Promise<boolean>;
 }
@@ -51,12 +86,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByFirebaseUid(uid: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.firebaseUid, uid));
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.firebaseUid, uid));
     return user;
   }
 
   async getUserByApiKey(apiKey: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.apiKey, apiKey));
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.apiKey, apiKey));
     return user;
   }
 
@@ -66,7 +107,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserCredits(id: number, credits: number): Promise<User> {
-    const [user] = await db.update(users)
+    const [user] = await db
+      .update(users)
       .set({ credits })
       .where(eq(users.id, id))
       .returning();
@@ -74,46 +116,76 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserTier(id: number, tier: string): Promise<User> {
-    const [user] = await db.update(users)
-      .set({ 
+    const tierCredits: Record<string, number> = {
+      starter: 20000,
+      pro: 100000,
+      ultra: 1000000,
+    };
+
+    const credits = tierCredits[tier] ?? 100; // fallback for free/unknown tiers
+
+    const [user] = await db
+      .update(users)
+      .set({
         tier,
-        credits: (tier === 'starter' || tier === 'pro' || tier === 'ultra') ? 999999999 : 100 
+        credits,
       } as any)
       .where(eq(users.id, id))
       .returning();
+
     return user;
   }
 
   async updateUserApiKey(id: number, apiKey: string): Promise<User> {
-    const [user] = await db.update(users)
+    const [user] = await db
+      .update(users)
       .set({ apiKey })
       .where(eq(users.id, id))
       .returning();
     return user;
   }
 
-  async getUserByDodoCustomerId(dodoCustomerId: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.dodoCustomerId, dodoCustomerId));
+  async getUserByDodoCustomerId(
+    dodoCustomerId: string,
+  ): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.dodoCustomerId, dodoCustomerId));
     return user;
   }
 
-  async getUserByDodoSubscriptionId(dodoSubscriptionId: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.dodoSubscriptionId, dodoSubscriptionId));
+  async getUserByDodoSubscriptionId(
+    dodoSubscriptionId: string,
+  ): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.dodoSubscriptionId, dodoSubscriptionId));
     return user;
   }
 
-  async updateUserDodoInfo(id: number, dodoCustomerId: string, dodoSubscriptionId?: string): Promise<User> {
+  async updateUserDodoInfo(
+    id: number,
+    dodoCustomerId: string,
+    dodoSubscriptionId?: string,
+  ): Promise<User> {
     const updates: any = { dodoCustomerId };
     if (dodoSubscriptionId) updates.dodoSubscriptionId = dodoSubscriptionId;
-    const [user] = await db.update(users)
+    const [user] = await db
+      .update(users)
       .set(updates)
       .where(eq(users.id, id))
       .returning();
     return user;
   }
 
-  async updateUserDodoSubscriptionId(id: number, dodoSubscriptionId: string): Promise<User> {
-    const [user] = await db.update(users)
+  async updateUserDodoSubscriptionId(
+    id: number,
+    dodoSubscriptionId: string,
+  ): Promise<User> {
+    const [user] = await db
+      .update(users)
       .set({ dodoSubscriptionId })
       .where(eq(users.id, id))
       .returning();
@@ -125,8 +197,12 @@ export class DatabaseStorage implements IStorage {
     return v;
   }
 
-  async getVerificationsByUserId(userId: number, limit = 10): Promise<Verification[]> {
-    return db.select()
+  async getVerificationsByUserId(
+    userId: number,
+    limit = 10,
+  ): Promise<Verification[]> {
+    return db
+      .select()
       .from(verifications)
       .where(eq(verifications.userId, userId))
       .orderBy(desc(verifications.createdAt))
@@ -144,21 +220,36 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBulkJobsByUserId(userId: number): Promise<BulkJob[]> {
-    return db.select()
+    return db
+      .select()
       .from(bulkJobs)
       .where(eq(bulkJobs.userId, userId))
       .orderBy(desc(bulkJobs.createdAt));
   }
 
-  async updateBulkJobStatus(id: number, status: string, processed?: number, resultUrl?: string, stats?: { deliverableYes?: number; deliverableNo?: number; deliverableMaybe?: number }): Promise<BulkJob> {
+  async updateBulkJobStatus(
+    id: number,
+    status: string,
+    processed?: number,
+    resultUrl?: string,
+    stats?: {
+      deliverableYes?: number;
+      deliverableNo?: number;
+      deliverableMaybe?: number;
+    },
+  ): Promise<BulkJob> {
     const updates: Partial<BulkJob> = { status };
     if (processed !== undefined) updates.processed = processed;
     if (resultUrl !== undefined) updates.resultUrl = resultUrl;
-    if (stats?.deliverableYes !== undefined) updates.deliverableYes = stats.deliverableYes;
-    if (stats?.deliverableNo !== undefined) updates.deliverableNo = stats.deliverableNo;
-    if (stats?.deliverableMaybe !== undefined) updates.deliverableMaybe = stats.deliverableMaybe;
-    
-    const [job] = await db.update(bulkJobs)
+    if (stats?.deliverableYes !== undefined)
+      updates.deliverableYes = stats.deliverableYes;
+    if (stats?.deliverableNo !== undefined)
+      updates.deliverableNo = stats.deliverableNo;
+    if (stats?.deliverableMaybe !== undefined)
+      updates.deliverableMaybe = stats.deliverableMaybe;
+
+    const [job] = await db
+      .update(bulkJobs)
       .set(updates)
       .where(eq(bulkJobs.id, id))
       .returning();
@@ -169,15 +260,23 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(bulkJobs).where(eq(bulkJobs.status, "pending"));
   }
 
-  async logApiUsage(userId: number, endpoint: string, credits: number): Promise<ApiUsage> {
-    const [usage] = await db.insert(apiUsage)
+  async logApiUsage(
+    userId: number,
+    endpoint: string,
+    credits: number,
+  ): Promise<ApiUsage> {
+    const [usage] = await db
+      .insert(apiUsage)
       .values({ userId, endpoint, creditsUsed: credits })
       .returning();
     return usage;
   }
 
   async checkDisposableDomain(domain: string): Promise<boolean> {
-    const [result] = await db.select().from(disposableDomains).where(eq(disposableDomains.domain, domain));
+    const [result] = await db
+      .select()
+      .from(disposableDomains)
+      .where(eq(disposableDomains.domain, domain));
     return !!result;
   }
 }
