@@ -958,31 +958,47 @@ export async function registerRoutes(
             subscriptionId,
           );
         }
-      } else if (event.type === "order.succeeded" || event.type === "payment.succeeded") {
-        const order = event.data;
-        const customerId = order.customer?.customer_id || order.customer_id;
-        const productId = order.product_id;
-        const paymentId = order.payment_id;
+      } else if (event.type === "payment.succeeded" || event.type === "order.succeeded") {
+        const eventData = event.data;
+        const paymentId = eventData.payment_id;
 
-        console.log(`Processing ${event.type}: paymentId=${paymentId}, customerId=${customerId}, productId=${productId}`);
-        console.log(`Full event data for debugging: ${JSON.stringify(event)}`);
+        console.log(`Processing ${event.type}: paymentId=${paymentId}`);
+        console.log(`Event data keys: ${JSON.stringify(Object.keys(eventData))}`);
+        console.log(`Metadata: ${JSON.stringify(eventData.metadata)}`);
+        console.log(`Product: ${JSON.stringify(eventData.product)}`);
+        console.log(`Customer: ${JSON.stringify(eventData.customer)}`);
 
-        // If it's a payment.succeeded, we might need to check if it's a one-time payment for a product
-        const tier = getTierFromProductId(productId);
-        
-        if (tier === "starter") {
-          let user = await storage.getUserByDodoCustomerId(customerId);
-          if (!user && (order.customer?.email || order.customer_email)) {
-            const email = order.customer?.email || order.customer_email;
-            user = await storage.getUserByEmail(email);
-            console.log(`Found user by email: ${email}, userId=${user?.id}`);
-          }
+        // Strategy 1: Use metadata from checkout session (most reliable)
+        const metadata = eventData.metadata;
+        if (metadata && metadata.userId && metadata.tier) {
+          const userId = parseInt(metadata.userId);
+          const tier = metadata.tier;
+          console.log(`Found metadata: userId=${userId}, tier=${tier}`);
 
+          const user = await storage.getUser(userId);
           if (user) {
             await storage.updateUserTier(user.id, tier);
-            console.log(`Successfully added credits to user ${user.id} via PAYG ${event.type} ${paymentId}`);
+            console.log(`Successfully added credits to user ${user.id} via metadata, tier=${tier}`);
           } else {
-            console.error(`Could not find user for PAYG ${event.type}: customerId=${customerId}, email=${order.customer?.email || order.customer_email || "N/A"}`);
+            console.error(`User not found by metadata userId=${userId}`);
+          }
+        } else {
+          // Strategy 2: Use product.id or product_id from event data
+          const productId = eventData.product?.id || eventData.product_id;
+          const customerEmail = eventData.customer?.email;
+          console.log(`No metadata, trying productId=${productId}, email=${customerEmail}`);
+
+          const tier = getTierFromProductId(productId);
+          if (tier) {
+            let user = customerEmail ? await storage.getUserByEmail(customerEmail) : null;
+            if (user) {
+              await storage.updateUserTier(user.id, tier);
+              console.log(`Added credits to user ${user.id} via product lookup, tier=${tier}`);
+            } else {
+              console.error(`Could not find user for payment: email=${customerEmail}`);
+            }
+          } else {
+            console.log(`Unknown product_id=${productId}, skipping credit addition`);
           }
         }
       } else if (
@@ -999,8 +1015,6 @@ export async function registerRoutes(
             `Downgraded user ${user.id} to free due to ${event.type}`,
           );
         }
-      } else if (event.type === "payment.succeeded") {
-        console.log("Payment succeeded:", event.data?.payment_id);
       } else if (event.type === "payment.failed") {
         console.log("Payment failed:", event.data?.payment_id);
       }
