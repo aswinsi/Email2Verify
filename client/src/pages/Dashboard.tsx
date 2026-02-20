@@ -80,19 +80,14 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <StatCard
               label="Total Credits Remaining"
-              value={user.tier === "free" ? user.credits : "Based on Plan"}
+              value={user.credits}
               icon={CreditCard}
               trend={
-                user.tier === "free" &&
-                typeof user.credits === "number" &&
                 user.credits < 20
                   ? "Running low"
                   : undefined
               }
-              trendUp={
-                user.tier !== "free" ||
-                (typeof user.credits === "number" && user.credits > 20)
-              }
+              trendUp={user.credits > 20}
             />
             <StatCard
               label="Credits Used In Bulk Jobs"
