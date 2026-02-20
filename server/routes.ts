@@ -962,6 +962,7 @@ export async function registerRoutes(
         const order = event.data;
         const customerId = order.customer?.customer_id || order.customer_id;
         const productId = order.product_id;
+        const paymentId = order.payment_id;
 
         const tier = getTierFromProductId(productId);
         // Only process if it's the starter plan (pay-as-you-go)
@@ -973,7 +974,7 @@ export async function registerRoutes(
 
           if (user) {
             await storage.updateUserTier(user.id, tier);
-            console.log(`Added credits to user ${user.id} via PAYG order`);
+            console.log(`Added credits to user ${user.id} via PAYG order ${paymentId}`);
           }
         }
       } else if (
