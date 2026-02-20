@@ -34,13 +34,14 @@ const plans = [
   },
   {
     id: "starter",
-    name: "STARTER",
+    name: "PAY-AS-YOU-GO",
     price: "$29",
     desc: "For small businesses",
     credits: 20000,
+    interval: "one-time",
     features: [
       "20000 Emails (690 per $1)",
-
+      "Credits Never Expire",
       "100 emails per CSV",
       "High Speed API",
       "Priority Support",
@@ -56,6 +57,8 @@ const plans = [
     price: "$49",
     desc: "For scaling teams",
     credits: 100000,
+    interval: "/month",
+
     features: [
       "100000 Emails (2040 per $1)",
 
@@ -74,6 +77,7 @@ const plans = [
     price: "$99",
     desc: "For high volume",
     credits: 1000000,
+    interval: "/month",
     features: [
       "1000000 Emails (10101 per $1)",
 
@@ -150,7 +154,11 @@ export default function Pricing() {
                     <span className="text-5xl text-zinc-800 font-bold tracking-tight">
                       {plan.price}
                     </span>
-                    <span className="text-zinc-700 mb-2">/mo</span>
+                    {plan.interval && (
+                      <span className="text-muted-foreground">
+                        {plan.interval}
+                      </span>
+                    )}
                   </div>
                 </div>
 

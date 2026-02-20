@@ -22,7 +22,6 @@ export default function Landing() {
     "email": "test@gmail.com"
   }'`;
 
-
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
@@ -102,7 +101,6 @@ export default function Landing() {
 
               {/* API Access Section */}
               <div className="mt-14 border-t border-border pt-3">
-
                 <h3 className="text-xl text-center font-semibold mb-2">
                   Verify via API
                 </h3>
@@ -112,7 +110,6 @@ export default function Landing() {
                 </p>
 
                 <div className="relative bg-zinc-950 rounded-xl max-w-2xl mx-auto p-4 text-sm font-mono overflow-x-auto">
-
                   <pre className="whitespace-pre-wrap break-words text-green-400">
                     {curlCommand}
                   </pre>
@@ -129,11 +126,8 @@ export default function Landing() {
                   >
                     {copied ? "Copied ✓" : "Copy"}
                   </Button>
-
                 </div>
-
               </div>
-
             </motion.div>
           </div>
         </section>
@@ -269,6 +263,10 @@ export default function Landing() {
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />
                     Fast, production-ready API
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <Check className="h-4 w-4 text-white" />
+                    Pay-as-you-go, never expires
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />9 different checks
