@@ -958,16 +958,18 @@ export async function registerRoutes(
             subscriptionId,
           );
         }
-      } else if (event.type === "order.succeeded") {
+      } else if (event.type === "order.succeeded" || event.type === "payment.succeeded") {
         const order = event.data;
         const customerId = order.customer?.customer_id || order.customer_id;
         const productId = order.product_id;
         const paymentId = order.payment_id;
 
-        console.log(`Processing order.succeeded: paymentId=${paymentId}, customerId=${customerId}, productId=${productId}`);
+        console.log(`Processing ${event.type}: paymentId=${paymentId}, customerId=${customerId}, productId=${productId}`);
+        console.log(`Full event data for debugging: ${JSON.stringify(event)}`);
 
+        // If it's a payment.succeeded, we might need to check if it's a one-time payment for a product
         const tier = getTierFromProductId(productId);
-        // Only process if it's the starter plan (pay-as-you-go)
+        
         if (tier === "starter") {
           let user = await storage.getUserByDodoCustomerId(customerId);
           if (!user && (order.customer?.email || order.customer_email)) {
@@ -978,9 +980,9 @@ export async function registerRoutes(
 
           if (user) {
             await storage.updateUserTier(user.id, tier);
-            console.log(`Successfully added credits to user ${user.id} via PAYG order ${paymentId}`);
+            console.log(`Successfully added credits to user ${user.id} via PAYG ${event.type} ${paymentId}`);
           } else {
-            console.error(`Could not find user for PAYG order: customerId=${customerId}, paymentId=${paymentId}`);
+            console.error(`Could not find user for PAYG ${event.type}: customerId=${customerId}, email=${order.customer?.email || order.customer_email || "N/A"}`);
           }
         }
       } else if (
