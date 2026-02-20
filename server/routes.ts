@@ -914,11 +914,12 @@ export async function registerRoutes(
 
       if (
         event.type === "subscription.active" ||
-        event.type === "subscription.renewed"
+        event.type === "subscription.renewed" ||
+        event.type === "subscription.created"
       ) {
         const subscription = event.data;
         const subscriptionId = subscription.subscription_id;
-        const customerId = subscription.customer?.customer_id;
+        const customerId = subscription.customer?.customer_id || subscription.customer_id;
         const productId = subscription.product_id;
 
         const tier = getTierFromProductId(productId);
@@ -932,8 +933,8 @@ export async function registerRoutes(
           user = await storage.getUserByDodoCustomerId(customerId);
         }
 
-        if (!user && subscription.customer?.email) {
-          user = await storage.getUserByEmail(subscription.customer.email);
+        if (!user && (subscription.customer?.email || subscription.customer_email)) {
+          user = await storage.getUserByEmail(subscription.customer?.email || subscription.customer_email);
         }
 
         if (user) {
@@ -956,6 +957,23 @@ export async function registerRoutes(
             "Could not find user for subscription:",
             subscriptionId,
           );
+        }
+      } else if (event.type === "order.succeeded") {
+        const order = event.data;
+        const customerId = order.customer?.customer_id || order.customer_id;
+        const productId = order.product_id;
+
+        const tier = getTierFromProductId(productId);
+        if (tier) {
+          let user = await storage.getUserByDodoCustomerId(customerId);
+          if (!user && (order.customer?.email || order.customer_email)) {
+            user = await storage.getUserByEmail(order.customer?.email || order.customer_email);
+          }
+
+          if (user) {
+            await storage.updateUserTier(user.id, tier);
+            console.log(`Updated user ${user.id} to tier ${tier} via order`);
+          }
         }
       } else if (
         event.type === "subscription.on_hold" ||
