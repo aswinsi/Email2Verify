@@ -271,7 +271,7 @@ export default function Landing() {
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />
                     Monthly plans available for cheaper checks
-                  </li>
+                  </li> s
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />9 different checks
                     on each email

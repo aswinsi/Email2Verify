@@ -964,17 +964,23 @@ export async function registerRoutes(
         const productId = order.product_id;
         const paymentId = order.payment_id;
 
+        console.log(`Processing order.succeeded: paymentId=${paymentId}, customerId=${customerId}, productId=${productId}`);
+
         const tier = getTierFromProductId(productId);
         // Only process if it's the starter plan (pay-as-you-go)
         if (tier === "starter") {
           let user = await storage.getUserByDodoCustomerId(customerId);
           if (!user && (order.customer?.email || order.customer_email)) {
-            user = await storage.getUserByEmail(order.customer?.email || order.customer_email);
+            const email = order.customer?.email || order.customer_email;
+            user = await storage.getUserByEmail(email);
+            console.log(`Found user by email: ${email}, userId=${user?.id}`);
           }
 
           if (user) {
             await storage.updateUserTier(user.id, tier);
-            console.log(`Added credits to user ${user.id} via PAYG order ${paymentId}`);
+            console.log(`Successfully added credits to user ${user.id} via PAYG order ${paymentId}`);
+          } else {
+            console.error(`Could not find user for PAYG order: customerId=${customerId}, paymentId=${paymentId}`);
           }
         }
       } else if (
