@@ -1,5 +1,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { useState } from "react";
+
 import { EmailChecker } from "@/components/verification/EmailChecker";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +13,15 @@ import { useAuth } from "@/hooks/use-auth";
 export default function Landing() {
   const { user, login } = useAuth();
   const [, setLocation] = useLocation();
+
+  const [copied, setCopied] = useState(false);
+
+  const curlCommand = `curl -X POST https://email2verify.com/api/verify/single \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "email": "test@gmail.com"
+  }'`;
+
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -50,7 +61,9 @@ export default function Landing() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.5 }}
             >
-              <EmailChecker />
+              <div id="verify">
+                <EmailChecker />
+              </div>
               <div className="mt-8 flex justify-center px-4 ">
                 <Button
                   size="lg"
@@ -86,14 +99,49 @@ export default function Landing() {
                   </span>
                 </Button>
               </div>
+
+              {/* API Access Section */}
+              <div className="mt-14 border-t border-border pt-3">
+
+                <h3 className="text-xl text-center font-semibold mb-2">
+                  Verify via API
+                </h3>
+
+                <p className="text-sm text-center text-muted-foreground mb-4">
+                  Test directly from your terminal or integrate into your app.
+                </p>
+
+                <div className="relative bg-zinc-950 rounded-xl max-w-2xl mx-auto p-4 text-sm font-mono overflow-x-auto">
+
+                  <pre className="whitespace-pre-wrap break-words text-green-400">
+                    {curlCommand}
+                  </pre>
+
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="absolute top-3 right-3 h-7 px-3 text-xs"
+                    onClick={() => {
+                      navigator.clipboard.writeText(curlCommand);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1500);
+                    }}
+                  >
+                    {copied ? "Copied ✓" : "Copy"}
+                  </Button>
+
+                </div>
+
+              </div>
+
             </motion.div>
           </div>
         </section>
 
         {/* Features Grid */}
-        <section className="py-24 bg-secondary/30 border-y border-border/50">
+        <section className="py-4 bg-secondary/30 border-y border-border/50">
           <div className="container mx-auto px-4">
-            <div className="text-center mb-16">
+            <div className="text-center mb-4">
               <h2 className="text-3xl font-display font-bold mb-4">
                 Built for emails that actually land in inboxes
               </h2>
@@ -185,14 +233,25 @@ export default function Landing() {
                   </li>
                 </ul>
 
-                <Button variant="outline" className="w-full" asChild>
-                  <Link href="/pricing">Start Verifying</Link>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    const el = document.getElementById("verify");
+                    if (el) {
+                      const y =
+                        el.getBoundingClientRect().top + window.scrollY - 80; // navbar height
+                      window.scrollTo({ top: y, behavior: "smooth" });
+                    }
+                  }}
+                >
+                  Start Verifying
                 </Button>
               </div>
 
               {/* Paid Plan */}
-              <div className="relative flex-1 bg-primary text-primary-foreground p-8 rounded-2xl shadow-xl transform md:-translate-y-4">
-                <div className="absolute top-0 right-0 bg-accent text-accent-foreground text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
+              <div className="relative flex-1 bg-lime-600 text-primary-foreground p-8 rounded-2xl shadow-xl transform md:-translate-y-4">
+                <div className="absolute top-0 right-0 bg-blue-600 text-accent-foreground text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
                   Introductory Pricing
                 </div>
 
@@ -205,7 +264,7 @@ export default function Landing() {
                 <ul className="space-y-3 text-left mb-8">
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />
-                    High-volume bulk verification
+                    High-volume verification
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />
