@@ -37,9 +37,9 @@ const plans = [
     name: "STARTER",
     price: "$29",
     desc: "For small businesses",
-    credits: 5000,
+    credits: 20000,
     features: [
-      "5000 Emails ($0.0058 per email)",
+      "20000 Emails (690 per $1)",
 
       "100 emails per CSV",
       "High Speed API",
@@ -55,9 +55,9 @@ const plans = [
     name: "PRO",
     price: "$49",
     desc: "For scaling teams",
-    credits: 20000,
+    credits: 100000,
     features: [
-      "20000 Emails ($0.0025 per email)",
+      "100000 Emails (2040 per $1)",
 
       "1000 emails per CSV",
       "High Speed API",
@@ -73,9 +73,9 @@ const plans = [
     name: "ULTRA",
     price: "$99",
     desc: "For high volume",
-    credits: "100000",
+    credits: 1000000,
     features: [
-      "100000 Emails ($0.0001 per email)",
+      "1000000 Emails (10101 per $1)",
 
       "10000 emails per CSV",
       "High Speed API",
@@ -185,7 +185,7 @@ export default function Pricing() {
 
           {/* Enterprise CTA */}
           <div className="text-center mt-16 text-sm text-muted-foreground">
-            Need more than 100k checks/month?{" "}
+            Need more than 1000k checks/month?{" "}
             <a
               href="mailto:support@email2verify.com"
               className="text-blue-700 hover:underline"
