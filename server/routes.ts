@@ -964,7 +964,8 @@ export async function registerRoutes(
         const productId = order.product_id;
 
         const tier = getTierFromProductId(productId);
-        if (tier) {
+        // Only process if it's the starter plan (pay-as-you-go)
+        if (tier === "starter") {
           let user = await storage.getUserByDodoCustomerId(customerId);
           if (!user && (order.customer?.email || order.customer_email)) {
             user = await storage.getUserByEmail(order.customer?.email || order.customer_email);
@@ -972,7 +973,7 @@ export async function registerRoutes(
 
           if (user) {
             await storage.updateUserTier(user.id, tier);
-            console.log(`Updated user ${user.id} to tier ${tier} via order`);
+            console.log(`Added credits to user ${user.id} via PAYG order`);
           }
         }
       } else if (

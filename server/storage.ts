@@ -122,18 +122,26 @@ export class DatabaseStorage implements IStorage {
       ultra: 1000000,
     };
 
-    const credits = tierCredits[tier] ?? 100; // fallback for free/unknown tiers
+    const user = await this.getUser(id);
+    if (!user) throw new Error("User not found");
 
-    const [user] = await db
+    let newCredits = tierCredits[tier] ?? 100;
+
+    // For starter (pay-as-you-go), add credits to existing balance
+    if (tier === "starter") {
+      newCredits = (user.credits || 0) + tierCredits.starter;
+    }
+
+    const [updatedUser] = await db
       .update(users)
       .set({
-        tier,
-        credits,
+        tier: tier === "starter" ? user.tier : tier, // Keep existing tier if starter is PAYG
+        credits: newCredits,
       } as any)
       .where(eq(users.id, id))
       .returning();
 
-    return user;
+    return updatedUser;
   }
 
   async updateUserApiKey(id: number, apiKey: string): Promise<User> {
