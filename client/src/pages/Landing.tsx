@@ -250,7 +250,7 @@ export default function Landing() {
                 </div>
 
                 <h3 className="text-xl font-semibold mb-2">Growth & Teams</h3>
-                <div className="text-4xl font-bold mb-2">From $29/month</div>
+                <div className="text-4xl font-bold mb-2">From $29</div>
                 <p className="text-primary-foreground/80 mb-6">
                   Built for serious sending and long-term deliverability
                 </p>
@@ -267,6 +267,10 @@ export default function Landing() {
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />
                     Pay-as-you-go, never expires
+                  </li>
+                  <li className="flex items-center gap-2 text-sm">
+                    <Check className="h-4 w-4 text-white" />
+                    Monthly plans available for cheaper checks
                   </li>
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />9 different checks
