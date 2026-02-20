@@ -626,7 +626,7 @@ export async function registerRoutes(
         if (!rateLimit.allowed) {
           return res.status(429).json({
             message:
-              "Daily limit reached (5 verifications per day for guests). Please sign up for unlimited access.",
+              "Daily limit reached (5 verifications per day for guests). Please sign up for more free checks.",
             dailyLimit: 5,
             remaining: 0,
           });
@@ -639,11 +639,9 @@ export async function registerRoutes(
 
       // Check credits for authenticated users
       if (!isGuest && user && user.credits <= 0) {
-        return res
-          .status(402)
-          .json({
-            message: "Insufficient credits. Please purchase more credits.",
-          });
+        return res.status(402).json({
+          message: "Insufficient credits. Please purchase more credits.",
+        });
       }
 
       // Verify with detailed error logging

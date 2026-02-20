@@ -21,7 +21,7 @@ export function useSingleVerify() {
           throw new Error("Please log in to verify emails");
         if (res.status === 429)
           throw new Error(
-            "Daily limit reached. Please sign up for unlimited access.",
+            "Daily limit reached. Please sign up for more free checks.",
           );
 
         throw new Error("Verification failed");

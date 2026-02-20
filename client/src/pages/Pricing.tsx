@@ -37,10 +37,10 @@ const plans = [
     name: "STARTER",
     price: "$29",
     desc: "For small businesses",
-    credits: "Unlimited",
+    credits: 5000,
     features: [
-      "Unlimited Emails",
-      "Unlimited Bulk Uploads",
+      "5000 Emails ($0.0058 per email)",
+
       "100 emails per CSV",
       "High Speed API",
       "Priority Support",
@@ -55,10 +55,10 @@ const plans = [
     name: "PRO",
     price: "$49",
     desc: "For scaling teams",
-    credits: "Unlimited",
+    credits: 20000,
     features: [
-      "Unlimited Emails",
-      "Unlimited Bulk Uploads",
+      "20000 Emails ($0.0025 per email)",
+
       "1000 emails per CSV",
       "High Speed API",
       "Priority Support",
@@ -73,10 +73,10 @@ const plans = [
     name: "ULTRA",
     price: "$99",
     desc: "For high volume",
-    credits: "Unlimited",
+    credits: "100000",
     features: [
-      "Unlimited Emails",
-      "Unlimited Bulk Uploads",
+      "100000 Emails ($0.0001 per email)",
+
       "10000 emails per CSV",
       "High Speed API",
       "Dedicated Support",
@@ -87,7 +87,6 @@ const plans = [
       "bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white hover:opacity-90 shadow-[2px_3px_0_0_rgba(217,70,239,0.4)]",
   },
 ];
-
 
 export default function Pricing() {
   const { user, login } = useAuth();
@@ -105,82 +104,106 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
-      <main className="flex-1">
-        <div className="container mx-auto px-4 py-16">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h1 className="text-4xl font-display font-bold mb-4">
-              Plans for every stage
-            </h1>
-            <p className="text-xl text-muted-foreground">
-              Simple, transparent pricing. No hidden fees. Cancel anytime.
-            </p>
-          </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="text-center py-20 px-4">
+          <h1 className="text-5xl font-bold tracking-tight mb-4">
+            Simple pricing that scales with you
+          </h1>
+
+          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            Start free. Upgrade when you grow. No contracts. Cancel anytime.
+          </p>
+        </section>
+
+        {/* Pricing cards */}
+        <section className="container mx-auto px-4 pb-20">
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
             {plans.map((plan) => (
               <Card
                 key={plan.id}
                 className={cn(
-                  "relative flex flex-col hover:shadow-xl transition-all duration-300",
-                  plan.popular
-                    ? "border-lime-400 shadow-lg scale-105 z-10"
-                    : "border-border",
+                  "relative flex flex-col rounded-2xl border bg-card/60 backdrop-blur p-6 transition-all duration-300",
+                  "hover:shadow-2xl hover:-translate-y-1",
+                  plan.popular && "ring-2 ring-lime-400 scale-105 shadow-xl",
                 )}
               >
+                {/* Popular badge */}
                 {plan.popular && (
-                  <div className="absolute top-0 inset-x-0 -mt-3 text-center">
-                    <span className="bg-lime-700 text-primary-foreground text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
-                      Most Popular
-                    </span>
-                  </div>
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-lime-500 text-black text-xs font-bold px-3 py-1 rounded-full">
+                    Most Popular
+                  </span>
                 )}
-                <CardHeader>
-                  <CardTitle className="text-xl">{plan.name}</CardTitle>
-                  <CardDescription>{plan.desc}</CardDescription>
-                  <div className="mt-4">
-                    <span className="text-4xl font-bold">{plan.price}</span>
-                    <span className="text-muted-foreground">/mo</span>
-                  </div>
-                </CardHeader>
-                <CardContent className="flex-1">
-                  <ul className="space-y-3">
-                    {plan.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm">
-                        <Check className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
-                        <span>{feat}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-                <CardFooter>
-                  <Button
-                    onClick={() => handleAction(plan.id)}
-                    disabled={isPending || (plan.id === "free" && user?.tier !== "free")}
-                    className={cn(
-                       "w-full font-semibold transition-all",
-                       "active:translate-x-[1px] active:translate-y-[2px]",
-                       isPending && "opacity-70 pointer-events-none",
-                       user?.tier === plan.id
-                         ? "bg-muted text-muted-foreground border border-border"
-                         : plan.buttonClass
-                    )}
-                  >
-                    {isPending && user?.tier !== plan.id ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : null}
-                    {user?.tier === plan.id 
-                      ? "Current Plan" 
-                      : plan.id === "free" 
-                        ? "Included" 
-                        : plan.button}
-                  </Button>
-                </CardFooter>
 
+                {/* Plan header */}
+                <div className="mb-6 text-center">
+                  <h3 className="text-xl font-semibold">{plan.name}</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {plan.desc}
+                  </p>
+                </div>
+
+                {/* Price */}
+                <div className="text-center mb-8">
+                  <div className="flex justify-center items-end gap-1">
+                    <span className="text-5xl text-zinc-800 font-bold tracking-tight">
+                      {plan.price}
+                    </span>
+                    <span className="text-zinc-700 mb-2">/mo</span>
+                  </div>
+                </div>
+
+                {/* Features */}
+                <ul className="space-y-3 flex-1 text-sm">
+                  {plan.features.map((feat, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <Check className="h-4 w-4 text-green-500 mt-1 shrink-0" />
+                      <span className="text-gray-700">{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* CTA */}
+                <Button
+                  onClick={() => handleAction(plan.id)}
+                  disabled={isPending}
+                  className={cn(
+                    "mt-8 w-full font-semibold rounded-xl h-11",
+                    user?.tier === plan.id
+                      ? "bg-muted text-muted-foreground border"
+                      : plan.popular
+                        ? "bg-lime-500 text-black hover:bg-lime-400"
+                        : plan.buttonClass,
+                  )}
+                >
+                  {user?.tier === plan.id ? "Current Plan" : plan.button}
+                </Button>
               </Card>
             ))}
           </div>
-        </div>
+
+          {/* Enterprise CTA */}
+          <div className="text-center mt-16 text-sm text-muted-foreground">
+            Need more than 100k checks/month?{" "}
+            <a
+              href="mailto:support@email2verify.com"
+              className="text-blue-700 hover:underline"
+            >
+              Contact sales
+            </a>
+          </div>
+        </section>
+
+        {/* Trust / FAQ */}
+        <section className="py-16 border-t border-border text-center">
+          <p className="text-sm text-muted-foreground">
+            ✔ Cancel anytime &nbsp; • &nbsp; ✔ Instant upgrades &nbsp; •
+            &nbsp; ✔ Secure payments
+          </p>
+        </section>
       </main>
+
       <Footer />
     </div>
   );

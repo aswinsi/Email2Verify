@@ -80,7 +80,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             <StatCard
               label="Total Credits Remaining"
-              value={user.tier === "free" ? user.credits : "Unlimited"}
+              value={user.tier === "free" ? user.credits : "Based on Plan"}
               icon={CreditCard}
               trend={
                 user.tier === "free" &&
@@ -211,7 +211,10 @@ export default function Dashboard() {
                     </TableHeader>
                     <TableBody>
                       {jobs.map((job) => (
-                        <TableRow key={job.id} data-testid={`row-job-${job.id}`}>
+                        <TableRow
+                          key={job.id}
+                          data-testid={`row-job-${job.id}`}
+                        >
                           <TableCell className="font-medium">
                             {format(new Date(job.createdAt), "MMM d, yyyy")}
                           </TableCell>
@@ -233,7 +236,15 @@ export default function Dashboard() {
                             <span className="text-green-600 font-medium">
                               {job.deliverableYes || 0}
                               <span className="text-xs text-muted-foreground ml-1">
-                                ({job.totalEmails > 0 ? Math.round(((job.deliverableYes || 0) / job.totalEmails) * 100) : 0}%)
+                                (
+                                {job.totalEmails > 0
+                                  ? Math.round(
+                                      ((job.deliverableYes || 0) /
+                                        job.totalEmails) *
+                                        100,
+                                    )
+                                  : 0}
+                                %)
                               </span>
                             </span>
                           </TableCell>
@@ -241,7 +252,15 @@ export default function Dashboard() {
                             <span className="text-red-600 font-medium">
                               {job.deliverableNo || 0}
                               <span className="text-xs text-muted-foreground ml-1">
-                                ({job.totalEmails > 0 ? Math.round(((job.deliverableNo || 0) / job.totalEmails) * 100) : 0}%)
+                                (
+                                {job.totalEmails > 0
+                                  ? Math.round(
+                                      ((job.deliverableNo || 0) /
+                                        job.totalEmails) *
+                                        100,
+                                    )
+                                  : 0}
+                                %)
                               </span>
                             </span>
                           </TableCell>
@@ -249,7 +268,15 @@ export default function Dashboard() {
                             <span className="text-yellow-600 font-medium">
                               {job.deliverableMaybe || 0}
                               <span className="text-xs text-muted-foreground ml-1">
-                                ({job.totalEmails > 0 ? Math.round(((job.deliverableMaybe || 0) / job.totalEmails) * 100) : 0}%)
+                                (
+                                {job.totalEmails > 0
+                                  ? Math.round(
+                                      ((job.deliverableMaybe || 0) /
+                                        job.totalEmails) *
+                                        100,
+                                    )
+                                  : 0}
+                                %)
                               </span>
                             </span>
                           </TableCell>
