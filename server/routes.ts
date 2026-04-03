@@ -384,7 +384,7 @@ function startJobProcessor() {
             ? await storage.getUser(jobData.userId)
             : null;
           if (user) {
-            if (user.tier === "starter") maxEmails = 100;
+            if (user.tier === "starter" || user.tier === "onetime") maxEmails = 100;
             else if (user.tier === "pro") maxEmails = 1000;
             else if (user.tier === "ultra") maxEmails = 10000;
           }
@@ -533,6 +533,13 @@ export async function registerRoutes(
           firebaseUid,
           apiKey,
         } as any);
+      }
+
+      // Auto-assign onetime tier for specific invited users (only on first login)
+      const ONETIME_EMAILS = ["casey@pbjmarketing.com", "ethan@pbjmarketing.com"];
+      if (ONETIME_EMAILS.includes(user.email.toLowerCase()) && user.tier !== "onetime") {
+        user = await storage.updateUserTier(user.id, "onetime");
+        console.log(`Auto-assigned onetime tier to ${user.email}`);
       }
 
       // Set session
@@ -757,7 +764,7 @@ export async function registerRoutes(
         .filter((line) => line.trim().includes("@")).length;
 
       let maxEmails = 10;
-      if (user.tier === "starter") maxEmails = 100;
+      if (user.tier === "starter" || user.tier === "onetime") maxEmails = 100;
       else if (user.tier === "pro") maxEmails = 1000;
       else if (user.tier === "ultra") maxEmails = 10000;
 

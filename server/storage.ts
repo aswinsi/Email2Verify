@@ -118,6 +118,7 @@ export class DatabaseStorage implements IStorage {
   async updateUserTier(id: number, tier: string): Promise<User> {
     const tierCredits: Record<string, number> = {
       starter: 20000,
+      onetime: 20000,
       pro: 100000,
       ultra: 1000000,
     };
@@ -127,15 +128,18 @@ export class DatabaseStorage implements IStorage {
 
     let newCredits = tierCredits[tier] ?? 100;
 
-    // For starter (pay-as-you-go), add credits to existing balance
+    // For starter (pay-as-you-go) and onetime, add credits to existing balance
     if (tier === "starter") {
       newCredits = (user.credits || 0) + tierCredits.starter;
+    } else if (tier === "onetime") {
+      newCredits = (user.credits || 0) + tierCredits.onetime;
     }
 
     const [updatedUser] = await db
       .update(users)
       .set({
-        tier: tier === "starter" ? user.tier : tier, // Keep existing tier if starter is PAYG
+        // Keep existing tier if starter is PAYG; store "onetime" as its own tier
+        tier: tier === "starter" ? user.tier : tier,
         credits: newCredits,
       } as any)
       .where(eq(users.id, id))

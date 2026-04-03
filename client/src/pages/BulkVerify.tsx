@@ -75,7 +75,7 @@ export default function BulkVerify() {
       const lines = content.split('\n').filter(line => line.trim());
       const emailCount = lines.slice(1).filter(line => line.includes('@')).length;
       
-      const maxEmails = user?.tier === 'starter' ? 100 : user?.tier === 'pro' ? 1000 : user?.tier === 'ultra' ? 10000 : 10;
+      const maxEmails = (user?.tier === 'starter' || user?.tier === 'onetime') ? 100 : user?.tier === 'pro' ? 1000 : user?.tier === 'ultra' ? 10000 : 10;
 
       if (emailCount > maxEmails) {
         toast({
@@ -124,7 +124,7 @@ export default function BulkVerify() {
       return;
     }
 
-    const maxEmails = user?.tier === 'starter' ? 100 : user?.tier === 'pro' ? 1000 : user?.tier === 'ultra' ? 10000 : 10;
+    const maxEmails = (user?.tier === 'starter' || user?.tier === 'onetime') ? 100 : user?.tier === 'pro' ? 1000 : user?.tier === 'ultra' ? 10000 : 10;
     if (validEmails.length > maxEmails) {
       toast({
         title: "Limit exceeded",
