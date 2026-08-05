@@ -55,10 +55,10 @@ export function EmailChecker() {
         <CardHeader className="bg-lime-300/50 border-b border-primary/10">
           <CardTitle className="flex items-center gap-2">
             <MailCheck className="h-5 w-5 text-primary" />
-            Verify Email Address
+            Paste email ID to validate
           </CardTitle>
           <CardDescription>
-            Check if an email ID is deliverable and safe to send.
+            9 parameters checked. 1 accurate verdict.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-6">

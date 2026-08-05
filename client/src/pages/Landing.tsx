@@ -48,9 +48,11 @@ export default function Landing() {
                 </h1>
 
                 <p className="text-lg md:text-xl text-muted-foreground mb-8">
-                  Instantly verify email addresses before you send. Block
-                  invalid and risky emails, reduce bounces, and protect your
-                  sender reputation — without guesswork.
+                  Identify invalid, non-deliverable, catch-all, fake and disposable emails before you hit {" "}
+                  <span className="relative inline-block font-medium text-lime-500">
+                    <span className="relative z-10">SEND</span>
+                    <span className="absolute inset-0 bg-blue-500/10 blur-sm rounded-md animate-pulse">send</span>
+                  </span>
                 </p>
               </motion.div>
             </div>
@@ -271,7 +273,7 @@ export default function Landing() {
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />
                     Monthly plans available for cheaper checks
-                  </li> s
+                  </li>
                   <li className="flex items-center gap-2 text-sm">
                     <Check className="h-4 w-4 text-white" />9 different checks
                     on each email
