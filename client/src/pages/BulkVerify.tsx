@@ -36,7 +36,7 @@ export default function BulkVerify() {
     refetchInterval: (query) => {
       const data = query.state.data;
       if (data?.status === 'completed' || data?.status === 'failed') return false;
-      return 2000;
+      return 5000;
     }
   });
 

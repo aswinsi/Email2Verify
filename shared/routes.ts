@@ -104,7 +104,16 @@ export const api = {
       method: "GET" as const,
       path: "/api/verify/bulk/:id",
       responses: {
-        200: z.custom<typeof bulkJobs.$inferSelect>(),
+        200: z.object({
+          id: z.number(),
+          totalEmails: z.number(),
+          processed: z.number(),
+          status: z.string(),
+          resultUrl: z.string().nullable(),
+          deliverableYes: z.number(),
+          deliverableNo: z.number(),
+          deliverableMaybe: z.number(),
+        }),
         404: errorSchemas.notFound,
       },
     },

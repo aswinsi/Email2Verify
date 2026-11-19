@@ -49,6 +49,7 @@ export interface IStorage {
   // Bulk Jobs
   createBulkJob(job: InsertBulkJob): Promise<BulkJob>;
   getBulkJob(id: number): Promise<BulkJob | undefined>;
+  getBulkJobStatus(id: number): Promise<BulkJobStatus | undefined>;
   getBulkJobsByUserId(userId: number): Promise<BulkJob[]>;
   updateBulkJobStatus(
     id: number,
@@ -73,6 +74,18 @@ export interface IStorage {
   // Disposable Domains
   checkDisposableDomain(domain: string): Promise<boolean>;
 }
+
+export type BulkJobStatus = Pick<
+  BulkJob,
+  | "id"
+  | "totalEmails"
+  | "processed"
+  | "status"
+  | "resultUrl"
+  | "deliverableYes"
+  | "deliverableNo"
+  | "deliverableMaybe"
+>;
 
 export class DatabaseStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
@@ -228,6 +241,23 @@ export class DatabaseStorage implements IStorage {
 
   async getBulkJob(id: number): Promise<BulkJob | undefined> {
     const [job] = await db.select().from(bulkJobs).where(eq(bulkJobs.id, id));
+    return job;
+  }
+
+  async getBulkJobStatus(id: number): Promise<BulkJobStatus | undefined> {
+    const [job] = await db
+      .select({
+        id: bulkJobs.id,
+        totalEmails: bulkJobs.totalEmails,
+        processed: bulkJobs.processed,
+        status: bulkJobs.status,
+        resultUrl: bulkJobs.resultUrl,
+        deliverableYes: bulkJobs.deliverableYes,
+        deliverableNo: bulkJobs.deliverableNo,
+        deliverableMaybe: bulkJobs.deliverableMaybe,
+      })
+      .from(bulkJobs)
+      .where(eq(bulkJobs.id, id));
     return job;
   }
 
