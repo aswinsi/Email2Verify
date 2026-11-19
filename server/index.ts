@@ -30,7 +30,13 @@ app.use(express.urlencoded({ extended: false }));
 // Session setup
 app.use(
   session({
-    store: new PostgresStore({ pool, createTableIfMissing: true }),
+    store: new PostgresStore({
+      pool,
+      createTableIfMissing: true,
+      // Session reads remove expired rows on demand; periodic cleanup can run
+      // daily without affecting a session's 30-day expiration behavior.
+      pruneSessionInterval: 24 * 60 * 60,
+    }),
     secret: process.env.SESSION_SECRET || "email2verify-secret",
     resave: false,
     saveUninitialized: false,

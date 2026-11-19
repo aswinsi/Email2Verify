@@ -74,12 +74,31 @@ function getTierFromProductId(productId: string): string | null {
 
 const resolveMx = promisify(dns.resolveMx);
 const resolveTxt = promisify(dns.resolveTxt);
+const disposableDomainCache = new Map<
+  string,
+  { isDisposable: boolean; expiresAt: number }
+>();
+const disposableDomainCacheTtlMs = 60 * 60 * 1000;
+const disposableDomainCacheMaxEntries = 5000;
 
 // --- Email Verification Logic ---
 
 async function isDisposableDomain(domain: string): Promise<boolean> {
-  const result = await storage.checkDisposableDomain(domain.toLowerCase());
-  return result;
+  const normalizedDomain = domain.toLowerCase();
+  const cached = disposableDomainCache.get(normalizedDomain);
+  if (cached && cached.expiresAt > Date.now()) return cached.isDisposable;
+
+  const isDisposable = await storage.checkDisposableDomain(normalizedDomain);
+  disposableDomainCache.set(normalizedDomain, {
+    isDisposable,
+    expiresAt: Date.now() + disposableDomainCacheTtlMs,
+  });
+  if (disposableDomainCache.size > disposableDomainCacheMaxEntries) {
+    const oldestDomain = disposableDomainCache.keys().next().value;
+    if (oldestDomain) disposableDomainCache.delete(oldestDomain);
+  }
+
+  return isDisposable;
 }
 
 async function getDomainAge(domain: string): Promise<number | null> {
@@ -354,9 +373,19 @@ async function verifyEmail(email: string) {
 }
 
 // --- Background Job Processor ---
-// Simple interval based processor for MVP
+let bulkJobProcessorRunning = false;
+let bulkJobProcessorRequested = false;
+
+// Recover pending work on startup and wake when a job is submitted. Do not
+// query PostgreSQL on a recurring timer while the queue is idle.
 function startJobProcessor() {
-  setInterval(async () => {
+  if (bulkJobProcessorRunning) {
+    bulkJobProcessorRequested = true;
+    return;
+  }
+
+  bulkJobProcessorRunning = true;
+  void (async () => {
     try {
       const pendingJobs = await storage.getPendingBulkJobs();
       for (const job of pendingJobs) {
@@ -443,8 +472,11 @@ function startJobProcessor() {
                 score: 0, // No longer using score
               });
 
-              // Update progress
-              await storage.updateBulkJobStatus(job.id, "processing", i + 1);
+              // The UI refreshes every few seconds, so persist progress in
+              // batches instead of writing once for every email.
+              if ((i + 1) % 5 === 0 || i === processEmails.length - 1) {
+                await storage.updateBulkJobStatus(job.id, "processing", i + 1);
+              }
 
               // Small delay to avoid overwhelming DNS/SMTP servers
               await new Promise((r) => setTimeout(r, 100));
@@ -507,8 +539,14 @@ function startJobProcessor() {
       }
     } catch (err) {
       console.error("Job processor error:", err);
+    } finally {
+      bulkJobProcessorRunning = false;
+      if (bulkJobProcessorRequested) {
+        bulkJobProcessorRequested = false;
+        startJobProcessor();
+      }
     }
-  }, 10000);
+  })();
 }
 
 export async function registerRoutes(
@@ -731,7 +769,7 @@ export async function registerRoutes(
   app.get(`${api.verify.bulk.path}/:id`, async (req, res) => {
     try {
       const id = parseInt(req.params.id);
-      const job = await storage.getBulkJob(id);
+      const job = await storage.getBulkJobStatus(id);
       if (!job) return res.status(404).json({ message: "Job not found" });
       res.json(job);
     } catch (err) {
@@ -792,17 +830,12 @@ export async function registerRoutes(
         csvData: csvBase64, // Store the CSV data
       } as any);
 
+      startJobProcessor();
       res.json({ jobId: job.id, estimatedTime: Math.ceil(emailCount * 0.5) });
     } catch (err) {
       console.error("Bulk verify error:", err);
       res.status(400).json({ message: "Invalid CSV or request" });
     }
-  });
-
-  app.get(api.jobs.get.path, async (req, res) => {
-    const job = await storage.getBulkJob(Number(req.params.id));
-    if (!job) return res.status(404).json({ message: "Job not found" });
-    res.json(job);
   });
 
   app.get(api.jobs.list.path, async (req, res) => {
