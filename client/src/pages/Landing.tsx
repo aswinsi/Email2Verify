@@ -41,17 +41,20 @@ export default function Landing() {
                 transition={{ duration: 0.5 }}
               >
                 <h1 className="text-4xl md:text-6xl font-display font-bold text-foreground mb-6 leading-tight">
-                  Send Emails That <br />
+                  Verify thousands of Email IDs <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-lime-500">
-                    Actually Reach Inboxes
+                    in a fraction of a second.
                   </span>
                 </h1>
 
                 <p className="text-lg md:text-xl text-muted-foreground mb-8">
-                  Identify invalid, non-deliverable, catch-all, fake and disposable emails before you hit {" "}
+                  Identify invalid, non-deliverable, catch-all, fake and
+                  disposable emails before you hit{" "}
                   <span className="relative inline-block font-medium text-lime-500">
                     <span className="relative z-10">SEND</span>
-                    <span className="absolute inset-0 bg-blue-500/10 blur-sm rounded-md animate-pulse">send</span>
+                    <span className="absolute inset-0 bg-blue-500/10 blur-sm rounded-md animate-pulse">
+                      send
+                    </span>
                   </span>
                 </p>
               </motion.div>
