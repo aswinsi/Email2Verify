@@ -110,7 +110,9 @@ export default function Landing() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button onClick={scrollToChecker} size="lg" className="h-12 gap-2 rounded-xl px-6 shadow-md shadow-primary/15">
-                  Verify one address <ArrowDown className="h-4 w-4" />
+                  Verify one address
+                  <ArrowDown className="h-4 w-4 lg:hidden" />
+                  <ArrowRight className="hidden h-4 w-4 lg:inline" />
                 </Button>
                 <Button onClick={openBulk} size="lg" variant="outline" className="h-12 gap-2 rounded-xl border-foreground/20 bg-card/70 px-6">
                   <FileSpreadsheet className="h-4 w-4" /> Verify a CSV
