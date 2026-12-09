@@ -71,7 +71,21 @@ export default function Landing() {
       <Navbar />
       <main className="flex-1">
         <section className="relative overflow-hidden border-b landing-rule">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 md:px-8 md:pb-24 md:pt-24 lg:grid-cols-[1.02fr_.98fr] lg:gap-16">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden lg:block"
+          >
+            <span className="absolute left-[48%] top-8 -rotate-3 rounded-full border border-primary/10 bg-background/75 px-3 py-1.5 font-mono text-[10px] text-muted-foreground/70 shadow-sm">
+              hello@example.com
+            </span>
+            <span className="absolute bottom-12 left-5 rotate-[-5deg] rounded-full border border-primary/10 bg-background/75 px-3 py-1.5 font-mono text-[10px] text-muted-foreground/55 shadow-sm">
+              team@example.org
+            </span>
+            <span className="absolute bottom-16 right-8 rotate-3 rounded-full border border-primary/10 bg-background/75 px-3 py-1.5 font-mono text-[10px] text-muted-foreground/55 shadow-sm">
+              ops@example.net
+            </span>
+          </div>
+          <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 md:px-8 md:pb-24 md:pt-24 lg:grid-cols-[1.02fr_.98fr] lg:gap-16">
             <div className="landing-reveal relative z-10">
               <div className="landing-eyebrow mb-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" />
@@ -124,8 +138,6 @@ export default function Landing() {
               </div>
             </div>
           </div>
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 hidden h-72 w-72 rounded-full border border-primary/10 lg:block" />
-          <div aria-hidden="true" className="pointer-events-none absolute right-[48%] top-8 hidden h-28 w-28 rounded-full border border-primary/10 lg:block" />
         </section>
 
         <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[.72fr_1.28fr]">
