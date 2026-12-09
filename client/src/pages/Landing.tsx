@@ -130,7 +130,7 @@ export default function Landing() {
 
             <div id="verify" className="landing-reveal-delay scroll-mt-24">
               <div ref={checkerCardRef} className="relative rounded-[1.65rem] border border-foreground/10 bg-card p-3 shadow-[0_25px_80px_-42px_rgba(30,45,70,.36)] sm:p-5">
-                <div className="absolute -right-3 -top-3 hidden h-16 w-16 items-center justify-center rounded-2xl border border-foreground/10 bg-[hsl(var(--accent))] text-foreground shadow-lg sm:flex">
+                <div className="absolute -right-3 -top-3 hidden items-center justify-center sm:flex">
                   <img
                     src="/logo.png"
                     alt="Email2Verify logo"
