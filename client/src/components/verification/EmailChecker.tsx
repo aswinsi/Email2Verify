@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
-  Shield,
   Mail,
   Info,
 } from "lucide-react";
@@ -32,12 +31,6 @@ export function EmailChecker() {
     if (email) verify(email);
   };
 
-  const getScoreColor = (score: number) => {
-    if (score >= 80) return "text-green-600 bg-green-50 border-green-200";
-    if (score >= 50) return "text-yellow-600 bg-yellow-50 border-yellow-200";
-    return "text-red-600 bg-red-50 border-red-200";
-  };
-
   const CheckItem = ({ label, valid }: { label: string; valid: boolean }) => (
     <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
@@ -50,25 +43,24 @@ export function EmailChecker() {
   );
 
   return (
-    <div className="w-full max-w-xl mx-auto space-y-6">
-      <Card className="glass-card overflow-hidden">
-        <CardHeader className="bg-lime-300/50 border-b border-primary/10">
-          <CardTitle className="flex items-center gap-2">
+    <div className="w-full space-y-4">
+      <Card className="overflow-hidden rounded-2xl border-0 bg-transparent shadow-none">
+        <CardHeader className="px-2 pb-4 pt-2">
+          <CardTitle className="flex items-center gap-2 text-base">
             <MailCheck className="h-5 w-5 text-primary" />
-            Paste email ID to validate
+            Check one email address
           </CardTitle>
-          <CardDescription>
-            9 parameters checked. 1 accurate verdict.
-          </CardDescription>
+          <CardDescription className="leading-5">See the individual signals behind the result.</CardDescription>
         </CardHeader>
-        <CardContent className="p-6">
-          <form onSubmit={handleSubmit} className="flex gap-2">
+        <CardContent className="px-2 pb-2">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
             <div className="relative flex-1">
-              <Mail className="absolute left-3 top-3 h-5 w-5 text-muted-foreground" />
+              <Mail className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
               <Input
                 type="email"
                 placeholder="email@example.com"
-                className="pl-10 h-11 text-base"
+                aria-label="Email address to verify"
+                className="h-12 rounded-xl border-foreground/15 bg-background pl-10 text-base shadow-sm placeholder:text-muted-foreground/70"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
@@ -80,30 +72,13 @@ export function EmailChecker() {
             <Button
               type="submit"
               size="lg"
-              className="
-                h-11 px-8
-                flex items-center justify-center gap-2
-
-                bg-blue-500 text-primary-foreground
-                border border-primary/80
-
-                shadow-[2px_3px_0_0_rgba(0,0,0,0.35)]
-                active:translate-x-[1px]
-                active:translate-y-[2px]
-                active:shadow-[1px_2px_0_0_rgba(0,0,0,0.35)]
-
-                disabled:shadow-none
-                disabled:translate-x-0
-                disabled:translate-y-0
-                disabled:opacity-60
-
-                transition-all
-              "
+              disabled={isPending}
+              className="h-12 shrink-0 rounded-xl px-6 shadow-md shadow-primary/15 transition-transform hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-60 sm:min-w-36"
             >
               {isPending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                "VERIFY NOW"
+                "Verify address"
               )}
             </Button>
           </form>
@@ -222,7 +197,7 @@ export function EmailChecker() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
           >
-            <Card className="shadow-xl border-t-4 border-t-primary">
+            <Card className="overflow-hidden border-foreground/10 shadow-lg shadow-foreground/5">
               <CardContent className="p-6">
                 <div className="flex flex-col md:flex-row gap-8">
                   {/* Deliverable Status Section */}
@@ -231,10 +206,10 @@ export function EmailChecker() {
                       className={cn(
                         "w-24 h-24 rounded-full flex items-center justify-center border-4 mb-2 shadow-sm",
                         data.mailboxExists === null
-                          ? "text-yellow-600 bg-yellow-50 border-yellow-200"
+                          ? "text-amber-700 bg-amber-50 border-amber-200"
                           : data.deliverable
-                            ? "text-green-600 bg-green-50 border-green-200"
-                            : "text-red-600 bg-red-50 border-red-200",
+                            ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                            : "text-rose-700 bg-rose-50 border-rose-200",
                       )}
                     >
                       {data.mailboxExists === null ? (
@@ -247,7 +222,7 @@ export function EmailChecker() {
                     </div>
                     <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
                       {data.mailboxExists === null
-                        ? "MAYBE"
+                        ? "UNCERTAIN"
                         : data.deliverable
                           ? "YES"
                           : "NO"}
@@ -256,7 +231,7 @@ export function EmailChecker() {
                       className={cn(
                         "mt-1 text-xs font-medium px-2 py-1 rounded-full",
                         data.mailboxExists === null
-                          ? "bg-yellow-100 text-yellow-700"
+                          ? "bg-amber-100 text-amber-800"
                           : data.deliverable
                             ? "bg-green-100 text-green-700"
                             : "bg-red-100 text-red-700",
@@ -375,9 +350,8 @@ export function EmailChecker() {
               <div className="mt-4 p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800 flex items-start gap-3">
                 <Info className="h-5 w-5 shrink-0 mt-0.5" />
                 <p className="text-sm">
-                  Catch-all is YES: This means that the server receives from all
-                  email IDs in a unified inbox. Although the email may be
-                  deliverable, it may not be the right email ID to send to.
+                  Catch-all is YES: This domain may accept messages for many or all
+                  mailbox names, so individual mailbox existence can be difficult to confirm.
                 </p>
               </div>
             )}

@@ -1,80 +1,57 @@
-@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600;700;800&family=Oxanium:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Source Code Pro', sans-serif;
-  --font-display: 'Oxanium', sans-serif;
+  --font-sans: 'DM Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'Geist Mono', monospace;
-
-  /* Vibrant, Trustworthy Blue Palette */
-  --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
-
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-
-  --primary: 221 83% 53%;
-  --primary-foreground: 210 40% 98%;
-
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222 47% 11.2%;
-
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
-
-  --accent: 262 83% 58%;
-  --accent-foreground: 210 40% 98%;
-
-  --destructive: 350 80% 58%;
+  --background: 42 38% 97%;
+  --foreground: 220 27% 16%;
+  --card: 40 45% 99%;
+  --card-foreground: 220 27% 16%;
+  --popover: 40 45% 99%;
+  --popover-foreground: 220 27% 16%;
+  --primary: 218 75% 42%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 42 24% 92%;
+  --secondary-foreground: 220 27% 16%;
+  --muted: 42 24% 92%;
+  --muted-foreground: 218 12% 43%;
+  --accent: 74 53% 76%;
+  --accent-foreground: 220 27% 16%;
+  --destructive: 2 63% 48%;
   --destructive-foreground: 0 0% 100%;
-
-  --success: 142 76% 36%;
-  --success-foreground: 355 100% 97%;
-
-  --warning: 38 92% 50%;
-  --warning-foreground: 48 96% 89%;
-
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221 83% 53%;
-
-  --radius: 0.75rem;
+  --success: 148 42% 34%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 82% 45%;
+  --warning-foreground: 0 0% 100%;
+  --border: 38 18% 83%;
+  --input: 38 18% 83%;
+  --ring: 218 75% 42%;
+  --radius: 0.85rem;
 }
 
 .dark {
-  --background: 222 47% 11%;
-  --foreground: 210 40% 98%;
-
-  --card: 222 47% 11%;
-  --card-foreground: 210 40% 98%;
-
-  --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
-
-  --primary: 217 91% 60%;
-  --primary-foreground: 222 47.4% 11.2%;
-
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
-
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
-
-  --accent: 262 83% 65%;
-  --accent-foreground: 210 40% 98%;
-
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+  --background: 220 27% 12%;
+  --foreground: 42 35% 94%;
+  --card: 220 24% 16%;
+  --card-foreground: 42 35% 94%;
+  --popover: 220 24% 16%;
+  --popover-foreground: 42 35% 94%;
+  --primary: 211 78% 64%;
+  --primary-foreground: 220 27% 12%;
+  --secondary: 220 19% 22%;
+  --secondary-foreground: 42 35% 94%;
+  --muted: 220 19% 22%;
+  --muted-foreground: 218 12% 68%;
+  --accent: 74 43% 50%;
+  --accent-foreground: 220 27% 12%;
+  --destructive: 2 63% 54%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 220 17% 28%;
+  --input: 220 17% 28%;
+  --ring: 211 78% 64%;
 }
 
 @layer base {
@@ -84,6 +61,7 @@
 
   body {
     @apply bg-background text-foreground antialiased font-sans;
+    font-feature-settings: "ss01" on;
   }
 
   h1,
@@ -101,6 +79,35 @@
   }
 }
 
+/* Email2Verify editorial system */
+.landing-shell {
+  background:
+    radial-gradient(ellipse at 12% 3%, hsl(74 53% 76% / 0.22), transparent 25rem),
+    hsl(var(--background));
+}
+
+.landing-eyebrow {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+}
+
+.landing-rule {
+  border-color: hsl(var(--foreground) / 0.13);
+}
+
+.landing-reveal {
+  animation: landing-rise 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.landing-reveal-delay {
+  animation: landing-rise 650ms 120ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes landing-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -114,11 +121,11 @@
   @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/40 transition-colors;
 }
 
-/* Glassmorphism utilities */
+/* Shared utilities */
 .glass {
-  @apply bg-white/70 backdrop-blur-md border border-white/20 shadow-xl shadow-black/5 dark:bg-black/40 dark:border-white/10;
+  @apply bg-card/90 backdrop-blur-md border border-border/70 shadow-xl shadow-foreground/5;
 }
 
 .glass-card {
-  @apply bg-card/50 backdrop-blur-sm border border-border/50 shadow-lg hover:shadow-xl transition-all duration-300;
+  @apply bg-card border border-border/70 shadow-lg shadow-foreground/5;
 }

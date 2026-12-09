@@ -1,470 +1,302 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { ArrowDown, ArrowRight, Check, CircleHelp, Code2, FileSpreadsheet, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { useState } from "react";
-
 import { EmailChecker } from "@/components/verification/EmailChecker";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Check, UploadCloud, ShieldCheck, Zap, Upload } from "lucide-react";
-import { motion } from "framer-motion";
-import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+
+const comparison = [
+  {
+    name: "Email2Verify",
+    href: "/pricing",
+    offer: "$29 one-time",
+    allowance: "20,000 checks",
+    unitPrice: "$1.45",
+    expiry: "Never expires",
+    featured: true,
+  },
+  {
+    name: "NeverBounce",
+    href: "https://www.neverbounce.com/pricing",
+    offer: "$8 / 1,000",
+    allowance: "Pay as you go",
+    unitPrice: "$8.00",
+    expiry: "12 months",
+  },
+  {
+    name: "Bouncer",
+    href: "https://www.usebouncer.com/pricing",
+    offer: "$8 / 1,000",
+    allowance: "1,000-credit minimum",
+    unitPrice: "$8.00",
+    expiry: "Never expires",
+  },
+  {
+    name: "ZeroBounce",
+    href: "https://www.zerobounce.net/pricing",
+    offer: "$39 minimum",
+    allowance: "2,000 checks",
+    unitPrice: "$19.50",
+    expiry: "Depends on plan / account terms",
+  },
+];
 
 export default function Landing() {
   const { user, login } = useAuth();
   const [, setLocation] = useLocation();
-
   const [copied, setCopied] = useState(false);
-
   const curlCommand = `curl -X POST https://email2verify.com/api/verify/single \\
+  -H "X-API-Key: YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "email": "test@gmail.com"
   }'`;
 
+  const openBulk = () => {
+    if (!user) {
+      login();
+      return;
+    }
+    setLocation("/bulk");
+  };
+
+  const scrollToChecker = () => {
+    document.getElementById("verify")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="landing-shell flex min-h-[100dvh] flex-col">
       <Navbar />
-
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative pt-20 pb-32 overflow-hidden">
-          {/* Background Gradients */}
-          <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob" />
-          <div className="absolute top-0 -right-4 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000" />
-
-          <div className="container mx-auto px-4 relative z-10">
-            <div className="text-center max-w-3xl mx-auto mb-12">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-              >
-                <h1 className="text-4xl md:text-6xl font-display font-bold text-foreground mb-6 leading-tight">
-                  Verify thousands of Email IDs <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-lime-500">
-                    in a fraction of a second.
-                  </span>
-                </h1>
-
-                <p className="text-lg md:text-xl text-muted-foreground mb-8">
-                  Identify invalid, non-deliverable, catch-all, fake and
-                  disposable emails before you hit{" "}
-                  <span className="relative inline-block font-medium text-lime-500">
-                    <span className="relative z-10">SEND</span>
-                    <span className="absolute inset-0 bg-blue-500/10 blur-sm rounded-md animate-pulse">
-                      send
-                    </span>
-                  </span>
-                </p>
-              </motion.div>
+        <section className="relative overflow-hidden border-b landing-rule">
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-14 md:px-8 md:pb-24 md:pt-24 lg:grid-cols-[1.02fr_.98fr] lg:gap-16">
+            <div className="landing-reveal relative z-10">
+              <div className="landing-eyebrow mb-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase text-primary">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                EMAIL VERIFICATION WITHOUT THE BLACK BOX
+              </div>
+              <h1 className="max-w-3xl text-[2.7rem] leading-[1.08] tracking-[-0.055em] sm:text-6xl lg:text-[4.2rem]">
+                A verdict is only useful when you can <span className="relative inline-block text-primary">see why<span className="absolute -bottom-1 left-0 h-[5px] w-full -rotate-1 bg-[hsl(var(--accent))]" /></span>.
+              </h1>
+              <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground md:text-[1.12rem]">
+                Email2Verify checks syntax, disposable-domain status, mail-server records and SMTP signals—then shows what’s clear, what’s risky and what needs a closer look.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <Button onClick={scrollToChecker} size="lg" className="h-12 gap-2 rounded-xl px-6 shadow-md shadow-primary/15">
+                  Verify one address <ArrowDown className="h-4 w-4" />
+                </Button>
+                <Button onClick={openBulk} size="lg" variant="outline" className="h-12 gap-2 rounded-xl border-foreground/20 bg-card/70 px-6">
+                  <FileSpreadsheet className="h-4 w-4" /> Verify a CSV
+                </Button>
+              </div>
+              <p className="mt-5 text-sm leading-6 text-muted-foreground">
+                Free accounts include <strong className="font-semibold text-foreground">100 credits</strong>. Guests can try up to 5 single checks per day.
+              </p>
+              <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t landing-rule pt-5 text-xs font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> Syntax & disposable status</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> Domain & MX records</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-3.5 w-3.5 text-primary" /> SMTP & mailbox signals</span>
+              </div>
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-            >
-              <div id="verify">
+            <div id="verify" className="landing-reveal-delay scroll-mt-24">
+              <div className="relative rounded-[1.65rem] border border-foreground/10 bg-card p-3 shadow-[0_25px_80px_-42px_rgba(30,45,70,.36)] sm:p-5">
+                <div className="absolute -right-3 -top-3 hidden h-16 w-16 items-center justify-center rounded-2xl border border-foreground/10 bg-[hsl(var(--accent))] text-foreground shadow-lg sm:flex">
+                  <ShieldCheck className="h-7 w-7" />
+                </div>
+                <div className="mb-3 flex items-center justify-between px-2 pt-1">
+                  <div>
+                    <div className="landing-eyebrow text-[10px] font-semibold uppercase text-muted-foreground">Single address check</div>
+                    <div className="mt-1 text-sm font-semibold">Start with one email</div>
+                  </div>
+                  <span className="rounded-full border border-border px-2.5 py-1 text-[10px] font-medium text-muted-foreground">Live result</span>
+                </div>
                 <EmailChecker />
               </div>
-              <div className="mt-8 flex justify-center px-4 ">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  onClick={() => (!user ? login() : setLocation("/bulk"))}
-                  className="
-                  w-full max-w-md
-                  flex items-center justify-center gap-3
-                  whitespace-normal text-center
-                  px-5 py-6
-
-                  bg-lime-100/60
-                  border border-lime-300
-
-                  shadow-[3px_4px_0_0_rgba(34,197,94,0.45)]
-                  active:translate-x-[1px]
-                  active:translate-y-[2px]
-                  active:shadow-[1px_2px_0_0_rgba(34,197,94,0.45)]
-
-                  hover:bg-lime-100
-                  hover:border-lime-400
-                  hover:-translate-y-[1px]
-                  hover:shadow-[4px_6px_0_0_rgba(34,197,94,0.45)]
-
-                  transition-all duration-150 ease-out
-                  "
-                >
-                  <Upload className="h-5 w-5 shrink-0 group-hover:scale-110" />
-                  <span className="leading-snug font-medium">
-                    {user
-                      ? "Go to Bulk Verification"
-                      : "Upload CSV for Free Bulk Verification"}
-                  </span>
-                </Button>
+              <div className="mt-4 flex items-start gap-2 px-2 text-xs leading-5 text-muted-foreground">
+                <CircleHelp className="mt-0.5 h-4 w-4 shrink-0" />
+                SMTP and mailbox responses can be ambiguous. A result is a signal to guide your next step, not a promise of inbox placement.
               </div>
+            </div>
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 hidden h-72 w-72 rounded-full border border-primary/10 lg:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute right-[48%] top-8 hidden h-28 w-28 rounded-full border border-primary/10 lg:block" />
+        </section>
 
-              {/* API Access Section */}
-              <div className="mt-14 border-t border-border pt-3">
-                <h3 className="text-xl text-center font-semibold mb-2">
-                  Verify via API
-                </h3>
-
-                <p className="text-sm text-center text-muted-foreground mb-4">
-                  Test directly from your terminal or integrate into your app.
-                </p>
-
-                <div className="relative bg-zinc-950 rounded-xl max-w-2xl mx-auto p-4 text-sm font-mono overflow-x-auto">
-                  <pre className="whitespace-pre-wrap break-words text-green-400">
-                    {curlCommand}
-                  </pre>
-
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="absolute top-3 right-3 h-7 px-3 text-xs"
-                    onClick={() => {
-                      navigator.clipboard.writeText(curlCommand);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
-                    }}
-                  >
-                    {copied ? "Copied ✓" : "Copy"}
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
+        <section className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:px-8 md:py-24 lg:grid-cols-[.72fr_1.28fr]">
+          <div>
+            <div className="landing-eyebrow text-[11px] font-semibold uppercase text-primary">The checks, in plain sight</div>
+            <h2 className="mt-4 max-w-md text-3xl leading-tight tracking-[-0.04em] md:text-4xl">Useful signals. No mystery score.</h2>
+            <p className="mt-5 max-w-md leading-7 text-muted-foreground">
+              Follow the evidence behind each result—from address format to the mail server’s response—and decide how to handle the uncertain cases.
+            </p>
+            <Link href="/how-it-works" className="mt-6 inline-flex items-center gap-2 font-semibold text-primary hover:underline">
+              See how verification works <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid gap-0 border-y landing-rule sm:grid-cols-2">
+            {[
+              ["01", "Syntax & domain", "Check the address format and whether its domain has mail-server records."],
+              ["02", "Disposable status", "Flag addresses from domains identified as disposable."],
+              ["03", "SMTP response", "Inspect server response signals without sending an email message."],
+              ["04", "Mailbox & catch-all", "Show mailbox and catch-all signals, including when the answer is unclear."],
+            ].map(([number, title, copy], index) => (
+              <article key={number} className={`border-b landing-rule py-6 sm:px-6 ${index % 2 === 0 ? "sm:border-r" : ""}`}>
+                <div className="landing-eyebrow text-[10px] font-semibold text-primary">{number}</div>
+                <h3 className="mt-3 text-lg font-semibold">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p>
+              </article>
+            ))}
           </div>
         </section>
 
-        {/* Features Grid */}
-        <section className="py-4 bg-secondary/30 border-y border-border/50">
-          <div className="container mx-auto px-4">
-            <div className="text-center mb-4">
-              <h2 className="text-3xl font-display font-bold mb-4">
-                Built for emails that actually land in inboxes
-              </h2>
-              <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-                Email2Verify helps you protect sender reputation, reduce bounce
-                rates, and confidently decide which emails are safe to send -
-                before you hit “Send”.
-              </p>
+        <section className="border-y landing-rule bg-[hsl(var(--secondary)/.55)]">
+          <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
+            <div className="mb-9 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+              <div>
+                <div className="landing-eyebrow text-[11px] font-semibold uppercase text-primary">A simple way to start</div>
+                <h2 className="mt-3 max-w-2xl text-3xl tracking-[-0.04em] md:text-4xl">One address, a list, or your own integration.</h2>
+              </div>
+              <p className="max-w-md text-sm leading-6 text-muted-foreground">Use the route that fits the job. Each surface returns the same practical verification signals.</p>
             </div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: Zap,
-                  title: "Instant, Real-Time Verification",
-                  desc: "Validate emails at signup or checkout in milliseconds. Stop fake, mistyped, and unreachable addresses before they ever enter your system.",
-                },
-                {
-                  icon: UploadCloud,
-                  title: "Clean Large Lists - Safely",
-                  desc: "Upload CSVs of any size and get a clear, actionable breakdown: safe to send, risky, or invalid. No guesswork. No over-cleaning.",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: "Conservative by Design",
-                  desc: "We prioritize sendability over vanity accuracy. Risky emails are clearly flagged so you can avoid first-touch damage to your domain reputation.",
-                },
-              ].map((feature, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ y: -6 }}
-                  className="
-                    bg-card p-8 rounded-2xl
-                    border border-border/60
-                    shadow-[0_8px_30px_rgba(0,0,0,0.04)]
-                    hover:shadow-[0_12px_40px_rgba(0,0,0,0.08)]
-                    transition-all
-                  "
-                >
-                  <div className="h-12 w-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary mb-6">
-                    <feature.icon className="h-6 w-6" />
-                  </div>
-
-                  <h3 className="text-xl font-semibold mb-3">
-                    {feature.title}
-                  </h3>
-
-                  <p className="text-muted-foreground leading-relaxed">
-                    {feature.desc}
-                  </p>
-                </motion.div>
-              ))}
+            <div className="grid overflow-hidden rounded-2xl border border-foreground/10 bg-card md:grid-cols-3">
+              <article className="p-6 md:border-r landing-rule">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShieldCheck className="h-5 w-5" /></div>
+                <div className="landing-eyebrow mt-5 text-[10px] font-semibold uppercase text-muted-foreground">Single</div>
+                <h3 className="mt-2 text-xl">Check an address</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">Enter one email to see deliverable, undeliverable, or uncertain signals and their checks.</p>
+                <button type="button" onClick={scrollToChecker} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Use the checker <ArrowRight className="h-4 w-4" /></button>
+              </article>
+              <article className="border-t p-6 md:border-r md:border-t-0 landing-rule">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[hsl(var(--accent)/.55)] text-foreground"><FileSpreadsheet className="h-5 w-5" /></div>
+                <div className="landing-eyebrow mt-5 text-[10px] font-semibold uppercase text-muted-foreground">CSV</div>
+                <h3 className="mt-2 text-xl">Review a list</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">Upload a CSV through the existing bulk workflow. Free accounts support up to 10 emails per file.</p>
+                <button type="button" onClick={openBulk} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Go to CSV verification <ArrowRight className="h-4 w-4" /></button>
+              </article>
+              <article className="border-t p-6 md:border-t-0 landing-rule">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><Code2 className="h-5 w-5" /></div>
+                <div className="landing-eyebrow mt-5 text-[10px] font-semibold uppercase text-muted-foreground">REST API</div>
+                <h3 className="mt-2 text-xl">Connect your app</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">Send a single-address request to the existing verification endpoint.</p>
+                <Link href="/docs" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Read API docs <ArrowRight className="h-4 w-4" /></Link>
+              </article>
             </div>
           </div>
         </section>
 
-        {/* Pricing Teaser */}
-        <section className="py-24">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl font-display font-bold mb-4">
-              Pricing that scales with your sending
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto mb-12 text-lg">
-              Start free, verify responsibly, and only pay when you’re ready to
-              send at scale. No hidden limits. No risky over-promises.
+        <section className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-24">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="landing-eyebrow text-[11px] font-semibold uppercase text-primary">Published entry prices</div>
+            <h2 className="mt-3 text-3xl tracking-[-0.045em] md:text-5xl">Compare the posted cost per check.</h2>
+            <p className="mx-auto mt-4 max-w-2xl leading-7 text-muted-foreground">
+              These are published self-serve pay-as-you-go entry prices, not like-for-like plan equivalence. Email2Verify’s posted entry price is lower per check; this is a price comparison, not a claim about verification quality.
             </p>
-
-            <div className="flex flex-col md:flex-row justify-center gap-8 max-w-4xl mx-auto">
-              {/* Free Plan */}
-              <div className="flex-1 bg-card p-8 rounded-2xl border border-border shadow-sm">
-                <h3 className="text-xl font-semibold mb-2">Free Starter</h3>
-                <div className="text-4xl font-bold mb-2">$0</div>
-                <p className="text-muted-foreground mb-6">
-                  Try before you send - no credit card required
-                </p>
-
-                <ul className="space-y-3 text-left mb-8">
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-green-500" />
-                    100 email verifications
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-green-500" />
-                    Single & CSV uploads
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-green-500" />
-                    Real-time API access
-                  </li>
-                </ul>
-
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => {
-                    const el = document.getElementById("verify");
-                    if (el) {
-                      const y =
-                        el.getBoundingClientRect().top + window.scrollY - 80; // navbar height
-                      window.scrollTo({ top: y, behavior: "smooth" });
-                    }
-                  }}
-                >
-                  Start Verifying
-                </Button>
-              </div>
-
-              {/* Paid Plan */}
-              <div className="relative flex-1 bg-lime-600 text-primary-foreground p-8 rounded-2xl shadow-xl transform md:-translate-y-4">
-                <div className="absolute top-0 right-0 bg-blue-600 text-accent-foreground text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">
-                  Introductory Pricing
-                </div>
-
-                <h3 className="text-xl font-semibold mb-2">Growth & Teams</h3>
-                <div className="text-4xl font-bold mb-2">From $29</div>
-                <p className="text-primary-foreground/80 mb-6">
-                  Built for serious sending and long-term deliverability
-                </p>
-
-                <ul className="space-y-3 text-left mb-8">
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-white" />
-                    High-volume verification
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-white" />
-                    Fast, production-ready API
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-white" />
-                    Pay-as-you-go, never expires
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-white" />
-                    Monthly plans available for cheaper checks
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-white" />9 different checks
-                    on each email
-                  </li>
-                  <li className="flex items-center gap-2 text-sm">
-                    <Check className="h-4 w-4 text-white" />
-                    Priority support
-                  </li>
-                </ul>
-
-                <Button variant="secondary" className="w-full" asChild>
-                  <Link href="/pricing">View all plans</Link>
-                </Button>
-              </div>
+          </div>
+          <div className="mt-10 overflow-hidden rounded-2xl border border-foreground/10 bg-card shadow-sm">
+            <div className="overflow-x-auto" role="region" aria-label="Published price comparison table" tabIndex={0}>
+              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+                <caption className="sr-only">Published self-serve pay-as-you-go prices and credit expiry information for four email verification services.</caption>
+                <thead>
+                  <tr className="border-b landing-rule bg-secondary/65">
+                    <th scope="col" className="px-5 py-4 font-medium text-muted-foreground">Provider</th>
+                    {comparison.map((item) => (
+                      <th scope="col" key={item.name} className={`px-5 py-4 align-top ${item.featured ? "bg-primary/[0.06]" : ""}`}>
+                        <a href={item.href} target={item.href.startsWith("http") ? "_blank" : undefined} rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined} className="font-semibold text-foreground underline decoration-primary/40 underline-offset-4 hover:text-primary">
+                          {item.name}{item.href.startsWith("http") && <span className="sr-only"> (official pricing source, opens in a new tab)</span>}
+                        </a>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Published entry offer", "offer"],
+                    ["Included checks / minimum", "allowance"],
+                    ["Approx. price per 1,000", "unitPrice"],
+                    ["Credit expiry", "expiry"],
+                  ].map(([rowTitle, key]) => (
+                    <tr key={key} className="border-b landing-rule last:border-0">
+                      <th scope="row" className="w-48 px-5 py-5 font-medium text-muted-foreground">{rowTitle}</th>
+                      {comparison.map((item) => (
+                        <td key={item.name} className={`px-5 py-5 leading-6 ${item.featured ? "bg-primary/[0.06] font-semibold text-foreground" : "text-muted-foreground"}`}>
+                          {item[key as keyof typeof item]}
+                          {key === "unitPrice" && <span className="text-xs font-normal text-muted-foreground"> / 1,000</span>}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
+            <div className="border-t landing-rule px-5 py-4 text-xs leading-5 text-muted-foreground">
+              Prices and features can change; check the linked official pricing sources. ZeroBounce credit expiry depends on plan and account terms. Email2Verify is a focused pre-send checker; the other providers also offer larger integration and deliverability suites.
+            </div>
+          </div>
+          <div className="mt-8 overflow-hidden rounded-2xl border border-foreground/10 bg-card">
+            <div className="flex flex-col justify-between gap-3 border-b landing-rule p-6 sm:flex-row sm:items-end sm:px-8">
+              <div>
+                <div className="landing-eyebrow text-[10px] font-semibold uppercase text-primary">Email2Verify plans</div>
+                <h3 className="mt-2 text-2xl tracking-tight">Pick a volume that fits.</h3>
+                <p className="mt-2 text-sm text-muted-foreground">Free plan benefits are for signed-in accounts; guest checks have a separate daily limit.</p>
+              </div>
+              <Link href="/pricing" className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                All plan details <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="overflow-x-auto" role="region" aria-label="Email2Verify plan limits" tabIndex={0}>
+              <table className="w-full min-w-[620px] text-left text-sm">
+                <caption className="sr-only">Email2Verify account pricing, included credits, and maximum emails per CSV.</caption>
+                <thead className="bg-secondary/55 text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th scope="col" className="px-6 py-3 font-semibold">Plan</th>
+                    <th scope="col" className="px-6 py-3 font-semibold">Price</th>
+                    <th scope="col" className="px-6 py-3 font-semibold">Credits</th>
+                    <th scope="col" className="px-6 py-3 font-semibold">Emails per CSV</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Free", "$0", "100", "10"],
+                    ["Starter / PAYG", "$29 one-time", "20,000 · never expire", "100"],
+                    ["Pro", "$49 / month", "100,000", "1,000"],
+                    ["Ultra", "$99 / month", "1,000,000", "10,000"],
+                  ].map(([plan, price, credits, csvLimit]) => (
+                    <tr key={plan} className="border-t landing-rule">
+                      <th scope="row" className="px-6 py-4 font-semibold">{plan}</th>
+                      <td className="px-6 py-4 text-muted-foreground">{price}</td>
+                      <td className="px-6 py-4 text-muted-foreground">{credits}</td>
+                      <td className="px-6 py-4 text-muted-foreground">{csvLimit}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
 
-            <p className="text-xs text-muted-foreground mt-8 max-w-xl mx-auto">
-              No AI guesses. No hidden reselling of your data. Your lists stay
-              private.
-            </p>
-
-            <div className="container mx-auto text-left px-6 py-16">
-              <h1 className="text-4xl font-bold mb-8">
-                How Email2Verify Works
-              </h1>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  What Email Verification Means
-                </h2>
-                <p>
-                  Email verification is the process of validating an email
-                  address before you send to it. The goal is to reduce bounce
-                  rates, protect sender reputation, and improve campaign
-                  performance. Emails2Verify focuses on practical deliverability
-                  and real-world accuracy.
-                </p>
-              </section>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Step 1: Syntax Check
-                </h2>
-                <p>
-                  First, we validate the email format. This includes:
-                  <ul className="list-disc ml-6">
-                    <li>Valid characters</li>
-                    <li>Correct domain structure</li>
-                    <li>Proper placement of “@” and domain extensions</li>
-                  </ul>
-                </p>
-              </section>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Step 2: Domain & MX Check
-                </h2>
-                <p>
-                  We then verify the domain exists and has valid mail servers
-                  (MX records). If the domain has no MX records, the email is
-                  flagged as invalid.
-                </p>
-              </section>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Step 3: SMTP Verification
-                </h2>
-                <p>
-                  SMTP verification checks if the email server accepts the email
-                  address. We use safe handshake checks:
-                  <ul className="list-disc ml-6">
-                    <li>No emails are sent</li>
-                    <li>No message content is transmitted</li>
-                    <li>Only the server response is analyzed</li>
-                  </ul>
-                </p>
-              </section>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Step 4: Catch-All Detection
-                </h2>
-                <p>
-                  Some domains accept every email address (catch-all). If the
-                  server accepts all email handles or addresses, the domain is
-                  likely catch-all and is noted in the results for you.
-                </p>
-              </section>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Step 5: Disposable Email Detection
-                </h2>
-                <p>
-                  We check against a database of 112,000+ disposable emails.
-                  This is by far the most comprehensive disposable email
-                  database available on the internet. We also check for common
-                  disposable email patterns. Our model is updated daily to catch
-                  new disposable email domains.
-                </p>
-              </section>
-
-              <section className="mb-10">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Step 6: Risk Classification
-                </h2>
-                <p>
-                  We classify results into:
-                  <ul className="list-disc ml-6">
-                    <li>
-                      <strong>Deliverable:</strong> High probability of
-                      deliverability (includes catch-all domains, because
-                      technically they accept the email)
-                    </li>
-                    <li>
-                      <strong>Undeliverable:</strong> Disposable email, domain,
-                      MX or mailbox doesn't exist
-                    </li>
-                    <li>
-                      <strong>Unknown:</strong> Server didn’t provide a clear
-                      answer which might mean that the server is blocking
-                      verification. Though this is very rare.
-                    </li>
-                  </ul>
-                </p>
-              </section>
-
-              <section className="mb-12">
-                <h2 className="text-2xl font-semibold mb-4">
-                  Why Verification Matters
-                </h2>
-                <p>
-                  Using an email verifier prevents bounces, improves
-                  deliverability, and protects your sender reputation. It also
-                  helps you maintain clean lists and improves conversion rates
-                  for marketing and sales outreach.
-                </p>
-              </section>
-
-              <section>
-                <h2 className="text-2xl font-semibold mb-6">
-                  Frequently Asked Questions
-                </h2>
-
-                <h3 className="text-xl font-semibold">
-                  What is email verification?
-                </h3>
-                <p>
-                  Email verification validates email addresses to ensure they
-                  are deliverable and safe to send to.
-                </p>
-
-                <h3 className="text-xl font-semibold">
-                  Do you send test emails?
-                </h3>
-                <p>
-                  No. We perform SMTP checks without sending any message
-                  content.
-                </p>
-
-                <h3 className="text-xl font-semibold">
-                  Why are some results “unknown”?
-                </h3>
-                <p>
-                  Some email servers block verification or respond ambiguously.
-                  Unknown results are clearly flagged so you can decide how to
-                  handle them.
-                </p>
-
-                <h3 className="text-xl font-semibold">
-                  What does “catch-all” mean?
-                </h3>
-                <p>
-                  Catch-all domains accept all email handles. This could mean
-                  that either there is a common mailbox for all the emails
-                  (mostly used by solo founders and some new start-ups) or the
-                  company wants to accept all the emails (which may end up in
-                  junk and unread). Some marketers avoid sending to them to keep
-                  conversion metrics clean, while others still use them for lead
-                  generation because the email does reach a common mailbox.
-                </p>
-              </section>
+        <section className="mx-auto max-w-7xl px-5 pb-16 md:px-8 md:pb-24">
+          <div className="grid gap-8 rounded-[1.75rem] bg-[hsl(var(--foreground))] p-7 text-[hsl(var(--background))] sm:p-10 md:grid-cols-[.75fr_1.25fr] md:items-center md:p-12">
+            <div>
+              <div className="landing-eyebrow text-[10px] font-semibold uppercase text-[hsl(var(--accent))]">For builders</div>
+              <h2 className="mt-3 text-3xl leading-tight tracking-[-0.04em] md:text-4xl">Add a single check to your workflow.</h2>
+              <p className="mt-4 text-sm leading-6 text-[hsl(var(--background)/.72)]">Use the existing REST endpoint to submit an address. Your account API key is required.</p>
+              <Link href="/docs" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[hsl(var(--accent))] hover:underline">Open API documentation <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#18212b] p-5 pr-20 text-[11px] leading-6 text-[#d9e7df] sm:text-xs">
+              <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono">{curlCommand}</pre>
+              <Button size="sm" variant="secondary" className="absolute right-3 top-3 h-8 px-3 text-xs" onClick={() => {
+                void navigator.clipboard.writeText(curlCommand).then(() => {
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 1500);
+                });
+              }}>{copied ? "Copied" : "Copy"}</Button>
             </div>
           </div>
         </section>
       </main>
-
       <Footer />
     </div>
   );
