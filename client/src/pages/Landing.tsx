@@ -19,8 +19,8 @@ const comparison = [
   {
     name: "Email2Verify",
     href: "/pricing",
-    offer: "$29 one-time",
-    allowance: "20,000 checks",
+    offer: "$29",
+    allowance: "20000",
     unitPrice: "$1.45",
     expiry: "Never expires",
     featured: true,
@@ -28,24 +28,24 @@ const comparison = [
   {
     name: "NeverBounce",
     href: "https://www.neverbounce.com/pricing",
-    offer: "$8 / 1,000",
-    allowance: "Pay as you go",
+    offer: "$8",
+    allowance: "1000",
     unitPrice: "$8.00",
     expiry: "12 months",
   },
   {
     name: "Bouncer",
     href: "https://www.usebouncer.com/pricing",
-    offer: "$8 / 1,000",
-    allowance: "1,000-credit minimum",
+    offer: "$8",
+    allowance: "1000",
     unitPrice: "$8.00",
     expiry: "Never expires",
   },
   {
     name: "ZeroBounce",
     href: "https://www.zerobounce.net/pricing",
-    offer: "$39 minimum",
-    allowance: "2,000 checks",
+    offer: "$39",
+    allowance: "2,000",
     unitPrice: "$19.50",
     expiry: "Depends on plan / account terms",
   },
@@ -120,20 +120,19 @@ export default function Landing() {
             <div className="landing-reveal relative z-10">
               <div className="landing-eyebrow mb-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" />
-                EMAIL VERIFICATION WITHOUT THE BLACK BOX
+                TRUSTED EMAIL VALIDATION SINCE 2013
               </div>
               <h1 className="max-w-3xl text-[2.7rem] leading-[1.08] tracking-[-0.055em] sm:text-6xl lg:text-[4.2rem]">
-                A verdict is only useful when you can{" "}
+                A cleaner list starts with{" "}
                 <span className="relative inline-block text-primary">
-                  see why
+                  one check
                   <span className="absolute -bottom-1 left-0 h-[5px] w-full -rotate-1 bg-[hsl(var(--accent))]" />
                 </span>
                 .
               </h1>
               <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground md:text-[1.12rem]">
-                Email2Verify checks syntax, disposable-domain status,
-                mail-server records and SMTP signals—then shows what’s clear,
-                what’s risky and what needs a closer look.
+                Validate email addresses in seconds. Filter out the noise. Send
+                with greater confidence.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button
@@ -160,22 +159,8 @@ export default function Landing() {
                 <strong className="font-semibold text-foreground">
                   100 free verification credits
                 </strong>{" "}
-                when you sign-in
+                when you sign-in with Google
               </p>
-              <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 border-t landing-rule pt-5 text-xs font-medium text-muted-foreground">
-                <span className="inline-flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-primary" /> Syntax &
-                  disposable status
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-primary" /> Domain & MX
-                  records
-                </span>
-                <span className="inline-flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 text-primary" /> SMTP & mailbox
-                  signals
-                </span>
-              </div>
             </div>
 
             <div id="verify" className="landing-reveal-delay scroll-mt-24">
@@ -192,12 +177,6 @@ export default function Landing() {
                 </div>
 
                 <EmailChecker />
-              </div>
-              <div className="mt-4 flex items-start gap-2 px-2 text-xs leading-5 text-muted-foreground">
-                <CircleHelp className="mt-0.5 h-4 w-4 shrink-0" />
-                SMTP and mailbox responses can be ambiguous. A result is a
-                signal to guide your next step, not a promise of inbox
-                placement.
               </div>
             </div>
           </div>
@@ -477,10 +456,10 @@ export default function Landing() {
               aria-label="Email2Verify plan limits"
               tabIndex={0}
             >
-              <table className="w-full min-w-[620px] text-left text-sm">
+              <table className="w-full min-w-[760px] text-left text-sm">
                 <caption className="sr-only">
-                  Email2Verify account pricing, included credits, and maximum
-                  emails per CSV.
+                  Email2Verify account pricing, included credits, maximum emails
+                  per CSV, and API access.
                 </caption>
                 <thead className="bg-secondary/55 text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
@@ -491,25 +470,29 @@ export default function Landing() {
                       Price
                     </th>
                     <th scope="col" className="px-6 py-3 font-semibold">
-                      Credits
+                      Email Verifications
                     </th>
                     <th scope="col" className="px-6 py-3 font-semibold">
                       Emails per CSV
+                    </th>
+                    <th scope="col" className="px-6 py-3 font-semibold">
+                      API Access
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    ["Free", "$0", "100", "10"],
+                    ["Free", "$0", "100", "10", "Yes"],
                     [
-                      "Starter / PAYG",
+                      "Pay-as-you-go",
                       "$29 one-time",
-                      "20,000 · never expire",
+                      "20,000 ($1.45/1000)",
                       "100",
+                      "Yes",
                     ],
-                    ["Pro", "$49 / month", "100,000", "1,000"],
-                    ["Ultra", "$99 / month", "1,000,000", "10,000"],
-                  ].map(([plan, price, credits, csvLimit]) => (
+                    ["Pro", "$49 / month", "100,000 ($0.49/1000)", "1000", "Yes"],
+                    ["Ultra", "$99 / month", "1,000,000 ($0.01/1000)", "10000", "Yes"],
+                  ].map(([plan, price, credits, csvLimit, apiAccess]) => (
                     <tr key={plan} className="border-t landing-rule">
                       <th scope="row" className="px-6 py-4 font-semibold">
                         {plan}
@@ -522,6 +505,9 @@ export default function Landing() {
                       </td>
                       <td className="px-6 py-4 text-muted-foreground">
                         {csvLimit}
+                      </td>
+                      <td className="px-6 py-4 text-muted-foreground">
+                        {apiAccess}
                       </td>
                     </tr>
                   ))}
