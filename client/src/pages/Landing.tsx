@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowDown, ArrowRight, Check, CircleHelp, Code2, FileSpreadsheet, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
@@ -47,6 +47,7 @@ export default function Landing() {
   const { user, login } = useAuth();
   const [, setLocation] = useLocation();
   const [copied, setCopied] = useState(false);
+  const checkerCardRef = useRef<HTMLDivElement>(null);
   const curlCommand = `curl -X POST https://email2verify.com/api/verify/single \\
   -H "X-API-Key: YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
@@ -64,6 +65,16 @@ export default function Landing() {
 
   const scrollToChecker = () => {
     document.getElementById("verify")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    checkerCardRef.current?.animate(
+      [
+        { outline: "0 solid hsl(var(--primary) / 0)", boxShadow: "0 25px 80px -42px rgba(30,45,70,.36)" },
+        { outline: "5px solid hsl(var(--primary) / 0.22)", boxShadow: "0 0 0 9px hsl(var(--primary) / 0.1), 0 25px 80px -42px rgba(30,45,70,.36)" },
+        { outline: "0 solid hsl(var(--primary) / 0)", boxShadow: "0 25px 80px -42px rgba(30,45,70,.36)" },
+      ],
+      { duration: 1500, easing: "ease-out" },
+    );
   };
 
   return (
@@ -116,7 +127,7 @@ export default function Landing() {
             </div>
 
             <div id="verify" className="landing-reveal-delay scroll-mt-24">
-              <div className="relative rounded-[1.65rem] border border-foreground/10 bg-card p-3 shadow-[0_25px_80px_-42px_rgba(30,45,70,.36)] sm:p-5">
+              <div ref={checkerCardRef} className="relative rounded-[1.65rem] border border-foreground/10 bg-card p-3 shadow-[0_25px_80px_-42px_rgba(30,45,70,.36)] sm:p-5">
                 <div className="absolute -right-3 -top-3 hidden h-16 w-16 items-center justify-center rounded-2xl border border-foreground/10 bg-[hsl(var(--accent))] text-foreground shadow-lg sm:flex">
                   <img
                     src="/logo.png"
