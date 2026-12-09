@@ -104,14 +104,17 @@ export default function Landing() {
             <div id="verify" className="landing-reveal-delay scroll-mt-24">
               <div className="relative rounded-[1.65rem] border border-foreground/10 bg-card p-3 shadow-[0_25px_80px_-42px_rgba(30,45,70,.36)] sm:p-5">
                 <div className="absolute -right-3 -top-3 hidden h-16 w-16 items-center justify-center rounded-2xl border border-foreground/10 bg-[hsl(var(--accent))] text-foreground shadow-lg sm:flex">
-                  <ShieldCheck className="h-7 w-7" />
+                  <img
+                    src="/logo.png"
+                    alt="Email2Verify logo"
+                    className="h-10 w-10 object-contain"
+                  />
                 </div>
                 <div className="mb-3 flex items-center justify-between px-2 pt-1">
                   <div>
                     <div className="landing-eyebrow text-[10px] font-semibold uppercase text-muted-foreground">Single address check</div>
                     <div className="mt-1 text-sm font-semibold">Start with one email</div>
                   </div>
-                  <span className="rounded-full border border-border px-2.5 py-1 text-[10px] font-medium text-muted-foreground">Live result</span>
                 </div>
                 <EmailChecker />
               </div>
