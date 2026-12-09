@@ -48,14 +48,19 @@ export function EmailChecker() {
         <CardHeader className="px-2 pb-4 pt-2">
           <CardTitle className="flex items-center gap-2 text-base">
             <MailCheck className="h-5 w-5 text-primary" />
-            Check one email address
+            Free Email Verification
           </CardTitle>
-          <CardDescription className="leading-5">See the individual signals behind the result.</CardDescription>
+          <CardDescription className="leading-5">
+            See the individual signals behind the result.
+          </CardDescription>
         </CardHeader>
         <CardContent className="px-2 pb-2">
-          <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-2 sm:flex-row"
+          >
             <div className="relative flex-1">
-              <Mail className="absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" />
+              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="email"
                 placeholder="email@example.com"
@@ -78,7 +83,7 @@ export function EmailChecker() {
               {isPending ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
-                "Verify address"
+                "Verify this Email"
               )}
             </Button>
           </form>
@@ -350,8 +355,9 @@ export function EmailChecker() {
               <div className="mt-4 p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800 flex items-start gap-3">
                 <Info className="h-5 w-5 shrink-0 mt-0.5" />
                 <p className="text-sm">
-                  Catch-all is YES: This domain may accept messages for many or all
-                  mailbox names, so individual mailbox existence can be difficult to confirm.
+                  Catch-all is YES: This domain may accept messages for many or
+                  all mailbox names, so individual mailbox existence can be
+                  difficult to confirm.
                 </p>
               </div>
             )}
